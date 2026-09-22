@@ -2,7 +2,7 @@
 Pipeline orchestrator for documentation compiler:
 Stage 1 (code2dsl / data2dsl): Logic extraction into Semcod View-Logic DSL.
 Stage 2 (autogrammar): Schema & AST validation.
-Stage 3 (dsl2md): Human-readable Markdown & Mermaid diagram synthesis.
+Stage 3 (dsl2md): Human-readable Markdown & Mermaid diagram synthesis with i18n support.
 Stage 4 (md2html): Optional static HTML rendering.
 """
 from __future__ import annotations
@@ -15,6 +15,7 @@ from pathlib import Path
 from .autogrammar import canonical_json, validate_view_logic_dsl
 from .code2dsl import extract_view_logic_dsl
 from .dsl2md import compile_dsl_to_markdown
+from .i18n import DEFAULT_LOCALE, SUPPORTED_LOCALES, normalize_locale
 from .md2html import compile_dsl_to_html
 
 
@@ -22,9 +23,12 @@ def run_pipeline(
     repo_root: Path,
     check_mode: bool = False,
     update_public: bool = False,
+    locales: list[str] | None = None,
     dsl_output_rel: str = "docs/dsl/view-logic.dsl.json"
 ) -> int:
+    active_locales = [normalize_locale(loc) for loc in (locales or [DEFAULT_LOCALE])]
     print("=== [DOC-COMPILER] Starting Multi-Stage Compilation Pipeline ===")
+    print(f"   Target locales: {', '.join(active_locales)}")
     
     # Stage 1: code2dsl / data2dsl extraction
     print("-> [Stage 1: code2dsl] Extracting system logic into Semcod View-Logic DSL AST...")
@@ -59,21 +63,24 @@ def run_pipeline(
         dsl_file.write_text(dsl_json_str, encoding="utf-8")
         print(f"   Saved canonical DSL artifact: {dsl_file}")
 
-    # Stage 3: dsl2md translation
+    # Stage 3: dsl2md translation across active locales
     print("-> [Stage 3: dsl2md] Translating DSL AST to human-readable Markdown with Mermaid diagrams...")
-    md_outputs = compile_dsl_to_markdown(dsl_doc)
     docs_dir = repo_root / "docs"
+    total_md_files = 0
 
-    for rel_path, content in md_outputs.items():
-        target_file = docs_dir / rel_path
-        target_file.parent.mkdir(parents=True, exist_ok=True)
-        if check_mode:
-            if not target_file.exists() or target_file.read_text(encoding="utf-8") != content:
-                changes_needed += 1
-                print(f"   [CHECK FAIL] Markdown out of date: {target_file}")
-        else:
-            target_file.write_text(content, encoding="utf-8")
-    print(f"   Processed {len(md_outputs)} Markdown documents.")
+    for loc in active_locales:
+        md_outputs = compile_dsl_to_markdown(dsl_doc, locale=loc)
+        total_md_files += len(md_outputs)
+        for rel_path, content in md_outputs.items():
+            target_file = docs_dir / rel_path
+            target_file.parent.mkdir(parents=True, exist_ok=True)
+            if check_mode:
+                if not target_file.exists() or target_file.read_text(encoding="utf-8") != content:
+                    changes_needed += 1
+                    print(f"   [CHECK FAIL] Markdown out of date: {target_file}")
+            else:
+                target_file.write_text(content, encoding="utf-8")
+        print(f"   Processed {len(md_outputs)} Markdown documents for locale '{loc}'.")
 
     # Stage 4: md2html compilation (optional/flagged)
     if update_public:
@@ -108,10 +115,23 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="Dry-run check for documentation drift")
     parser.add_argument("--update-public", action="store_true", help="Also compile and write public HTML pages")
     parser.add_argument("--root", type=str, default=None, help="Repository root directory")
+    parser.add_argument("--lang", type=str, default=None, help="Single target language (e.g. de, da, ru, pl, en)")
+    parser.add_argument("--langs", type=str, default=None, help="Comma-separated list of target languages (e.g. pl,de,da,ru,en)")
+    parser.add_argument("--all-langs", action="store_true", help="Compile all supported languages (pl, en, de, da, ru)")
     args = parser.parse_args()
 
     repo_root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent.parent
-    return run_pipeline(repo_root=repo_root, check_mode=args.check, update_public=args.update_public)
+
+    if args.all_langs:
+        locales = list(SUPPORTED_LOCALES)
+    elif args.langs:
+        locales = [x.strip() for x in args.langs.split(",") if x.strip()]
+    elif args.lang:
+        locales = [args.lang.strip()]
+    else:
+        locales = [DEFAULT_LOCALE]
+
+    return run_pipeline(repo_root=repo_root, check_mode=args.check, update_public=args.update_public, locales=locales)
 
 
 if __name__ == "__main__":

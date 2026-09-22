@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "multi-language i18n support in doc compiler for pl de da ru en",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [
+    "ticket-003"
+  ],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "fd4ba09bcb2a263870621bf937ffee2451be6e9c",
+    "targetBranch": "main",
+    "outcome": "Add multi-language i18n support in documentation compiler for Polish (pl), German (de), Danish (da/dn), Russian (ru), and English (en).",
+    "nonGoals": [
+      "No external network translation calls at runtime",
+      "No modifications outside docs/"
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 15,
+      "maxAffectedComponents": 3,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add i18n localization dictionaries and locale-aware dsl2md translation layer.",
+      "components": [
+        {
+          "name": "doc-compiler-i18n",
+          "paths": [
+            "docs/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "git revert"
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh",
+          "python3 docs/generate_view_docs.py --check"
+        ],
+        "evidence": "PASSED: Multi-language dictionaries and zero-drift verification succeed."
+      }
+    ]
+  }
+}
