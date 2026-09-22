@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Katalog Widoków i Akcji — Clonerd Docs</title>
+  <link rel="stylesheet" href="/index.html">
+  <style>
+    body { background: #0d1117; color: #c9d1d9; font-family: -apple-system, sans-serif; padding: 40px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card { background: #21262d; border: 1px solid #30363d; border-radius: 8px; padding: 18px; text-decoration: none; color: inherit; transition: transform .15s, border-color .15s; }
+    .card:hover { transform: translateY(-2px); border-color: #58a6ff; }
+    .card h3 { color: #f0f6fc; margin-bottom: 8px; }
+    .card code { color: #7ee787; font-size: 0.85em; }
+    a.back { color: #58a6ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <a href="/" class="back">&larr; Strona główna dokumentacji</a>
+  <h1 style="color:#f0f6fc;margin-top:16px;">Katalog Widoków, Procesów URI i Diagramów Clonerd</h1>
+  <p>Wybierz widok poniżej, aby zapoznać się z jego przeznaczeniem, zarejestrowanymi procedurami <code>proc://</code> oraz diagramami Mermaid:</p>
+  <div class="grid">
+    <a href="/views/overview" class="card">
+            <h3>Przegląd</h3>
+            <p><strong>WORK</strong> · <code>proc://clonerd.com/ui/overview/v1</code></p>
+            <p>Centralny pulpit operacyjny użytkownika. Prezentuje podsumowanie tożsamości cyfrowych (Digital Twins), status węzłów roboczych, aktywne sesje noVNC oraz skróty do inspekcji środowiska.</p>
+        </a>
+<a href="/views/accounts" class="card">
+            <h3>Moje nerdy (Digital Twins)</h3>
+            <p><strong>WORK</strong> · <code>proc://clonerd.com/ui/accounts/v1</code></p>
+            <p>Rejestr i konfigurator cyfrowych bliźniaków (Digital Twins). Pozwala na łączenie tożsamości przeglądarek, subskrypcji AI i narzędzi programistycznych w spójne profile przypisane do projektów i maszyn.</p>
+        </a>
+<a href="/views/hosts" class="card">
+            <h3>Hosty i Maszyny</h3>
+            <p><strong>WORK</strong> · <code>proc://clonerd.com/ui/hosts/v1</code></p>
+            <p>Zarządzanie infrastrukturą wykonawczą: lokalne stacje robocze, zdalne serwery VPS oraz dedykowane maszyny z GPU (np. pc-nvidia) ze zintegrowanym podglądem sesji noVNC.</p>
+        </a>
+<a href="/views/services" class="card">
+            <h3>Usługi i Aplikacje</h3>
+            <p><strong>WORK</strong> · <code>proc://clonerd.com/ui/services/v1</code></p>
+            <p>Wykaz usług gotowych do sklonowania: serwery MCP (FileSystem, Git, Terminal), proxy LLM (Ollama, SubLLM), konta dostawców AI oraz aplikacje deweloperskie (Cursor, VS Code, przeglądarki).</p>
+        </a>
+<a href="/views/devices" class="card">
+            <h3>Urządzenia</h3>
+            <p><strong>WORK</strong> · <code>proc://clonerd.com/ui/devices/v1</code></p>
+            <p>Wykaz sparowanych komputerów i urządzeń użytkownika. Pozwala na bezpieczne łączenie fizycznych maszyn za pomocą jednorazowych kodów parowania (Pairing Codes).</p>
+        </a>
+<a href="/views/manager" class="card">
+            <h3>Manager: Projekty i Tickety</h3>
+            <p><strong>MANAGER</strong> · <code>proc://clonerd.com/ui/manager/v1</code></p>
+            <p>Widok koordynacji prac i autonomicznego agenta. Zawiera tablicę zadań Kanban (Backlog, W toku, Review, Gotowe), konsolę poleceń agenta oraz zestawienie projektów i podłączonych konektorów.</p>
+        </a>
+<a href="/views/teams" class="card">
+            <h3>Zespoły</h3>
+            <p><strong>MANAGER</strong> · <code>proc://clonerd.com/ui/teams/v1</code></p>
+            <p>Zarządzanie strukturą organizacyjną, budżetami miesięcznymi USD na zapytania LLM oraz członkami zespołu z rolami (Admin / Member).</p>
+        </a>
+<a href="/views/connectors" class="card">
+            <h3>Połączenia API</h3>
+            <p><strong>MANAGER</strong> · <code>proc://clonerd.com/ui/connectors/v1</code></p>
+            <p>Rejestr i konfigurator połączeń z zewnętrznymi API AI (OpenAI, Anthropic, Gemini, Ollama, Cloudflare, Hetzner). Zapewnia szyfrowane przechowywanie kluczy i bezpieczną rotację.</p>
+        </a>
+<a href="/views/plans" class="card">
+            <h3>Plany wykonania (Planfile)</h3>
+            <p><strong>MANAGER</strong> · <code>proc://clonerd.com/ui/plans/v1</code></p>
+            <p>Fundament bezpieczeństwa Clonerd (Plan-Approval Model). Każda zmiana stanu środowiska generuje plan audytowalny, który wymaga jawnego zatwierdzenia przed wykonaniem.</p>
+        </a>
+<a href="/views/audit" class="card">
+            <h3>Audyt operacji</h3>
+            <p><strong>MANAGER</strong> · <code>proc://clonerd.com/ui/audit/v1</code></p>
+            <p>Niezmienny rejestr zdarzeń (Audit Log) zgodny ze standardem wellmanifest/logs. Rejestruje dokładny czas, tożsamość, rodzaj operacji i identyfikator zasobu.</p>
+        </a>
+<a href="/views/billing" class="card">
+            <h3>Płatności i Rozliczenia</h3>
+            <p><strong>BILLING</strong> · <code>proc://clonerd.com/ui/billing/v1</code></p>
+            <p>Podsumowanie planu subskrypcyjnego, miesięcznego zużycia transferu i tokenów, estymacji kosztów oraz statusu metod płatności.</p>
+        </a>
+<a href="/views/orders" class="card">
+            <h3>Zamówienia</h3>
+            <p><strong>BILLING</strong> · <code>proc://clonerd.com/ui/orders/v1</code></p>
+            <p>Historia i status zamówień doładowań konta, licencji oraz pakietów godzin maszynowych GPU.</p>
+        </a>
+<a href="/views/invoices" class="card">
+            <h3>Faktury</h3>
+            <p><strong>BILLING</strong> · <code>proc://clonerd.com/ui/invoices/v1</code></p>
+            <p>Rejestr faktur VAT wystawianych automatycznie za pośrednictwem wFirma i zgłaszanych do Krajowego Systemu e-Faktur (KSeF).</p>
+        </a>
+<a href="/views/payments" class="card">
+            <h3>Konfiguracja Płatności</h3>
+            <p><strong>BILLING</strong> · <code>proc://clonerd.com/ui/payments/v1</code></p>
+            <p>Bezpieczne zarządzanie instrumentami płatniczymi (karty z autoryzacją 3D Secure, polecenia zapłaty, metody zapasowe).</p>
+        </a>
+<a href="/views/billing_address" class="card">
+            <h3>Adres rozliczeniowy</h3>
+            <p><strong>BILLING</strong> · <code>proc://clonerd.com/ui/billing_address/v1</code></p>
+            <p>Dane firmy, NIP, adres rejestrowy i e-mail księgowy wykorzystywane do generowania faktur w KSeF.</p>
+        </a>
+<a href="/views/sync" class="card">
+            <h3>Synchronizacja</h3>
+            <p><strong>CONFIG</strong> · <code>proc://clonerd.com/ui/sync/v1</code></p>
+            <p>Status dwukierunkowej replikacji danych pomiędzy pamięcią przeglądarki, lokalnym demonem a rejestrem chmurowym z obsługą pracy offline.</p>
+        </a>
+<a href="/views/settings" class="card">
+            <h3>Ustawienia</h3>
+            <p><strong>CONFIG</strong> · <code>proc://clonerd.com/ui/settings/v1</code></p>
+            <p>Dostosowanie motywu (Dark, Light, Warm), układu (Desktop, Mobile, Chat), zarządzanie poświadczeniami logowania, zmiana hasła oraz status integracji runtime LLM Account Hub.</p>
+        </a>
+<a href="/views/diagnostics" class="card">
+            <h3>Ślad i odtwarzanie</h3>
+            <p><strong>CONFIG</strong> · <code>proc://clonerd.com/ui/diagnostics/v1</code></p>
+            <p>Narzędzie inspekcji DSL, podglądu śladu wykonania (Trace Events) oraz deterministycznego odtwarzania sesji (Replay) klatka po klatce.</p>
+        </a>
+<a href="/views/registry" class="card">
+            <h3>Rejestr widoków</h3>
+            <p><strong>CONFIG</strong> · <code>proc://clonerd.com/ui/registry/v1</code></p>
+            <p>Katalog schematów interfejsu użytkownika, encji katalogowych oraz odwzorowań procesów URI `proc://` na procedury systemowe.</p>
+        </a>
+<a href="/views/downloads" class="card">
+            <h3>Pobierz aplikację</h3>
+            <p><strong>CONFIG</strong> · <code>proc://clonerd.com/ui/downloads/v1</code></p>
+            <p>Dostęp do oficjalnych paczek binarnych Clonerd CLI i Desktop dla systemów Linux (deb/rpm/sh), macOS (dmg/brew) oraz Windows (msi/winget).</p>
+        </a>
+  </div>
+</body>
+</html>

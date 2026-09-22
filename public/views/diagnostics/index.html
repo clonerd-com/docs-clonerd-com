@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ślad i odtwarzanie — Dokumentacja Clonerd</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({startOnLoad: true, theme: 'dark'});</script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --sidebar-bg: #161b22;
+      --card-bg: #21262d;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --code-bg: #161b22;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+    aside.sidebar {
+      width: 280px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-bright);
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .brand-badge {
+      font-size: 0.75rem;
+      background: #1f6feb22;
+      color: var(--accent);
+      border: 1px solid #1f6feb66;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .nav-section {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    .nav-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--card-bg);
+      color: var(--accent-hover);
+    }
+    main.content {
+      flex: 1;
+      padding: 40px 48px;
+      max-width: 1040px;
+    }
+    h1 { font-size: 2rem; color: var(--text-bright); margin-bottom: 8px; }
+    h2 { font-size: 1.35rem; color: var(--text-bright); margin-top: 32px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; color: var(--text-bright); margin-top: 20px; margin-bottom: 8px; }
+    p { margin-bottom: 16px; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: #7ee787;
+    }
+    .meta-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .meta-item strong { display: block; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+    .diagram-box {
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 16px 0 24px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th { background: var(--card-bg); color: var(--text-bright); }
+    .badge {
+      background: #23863622;
+      color: #3fb950;
+      border: 1px solid #23863666;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .back-btn:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="/" class="brand">
+      <span>Clonerd Docs</span>
+      <span class="brand-badge">API &amp; UI</span>
+    </a>
+    <nav class="nav-section">
+      <div class="nav-title">Nawigacja widoków</div>
+      <a href='/views/overview' class='nav-link '>Przegląd <small class='muted'>(work)</small></a><a href='/views/accounts' class='nav-link '>Moje nerdy (Digital Twins) <small class='muted'>(work)</small></a><a href='/views/hosts' class='nav-link '>Hosty i Maszyny <small class='muted'>(work)</small></a><a href='/views/services' class='nav-link '>Usługi i Aplikacje <small class='muted'>(work)</small></a><a href='/views/devices' class='nav-link '>Urządzenia <small class='muted'>(work)</small></a><a href='/views/manager' class='nav-link '>Manager: Projekty i Tickety <small class='muted'>(manager)</small></a><a href='/views/teams' class='nav-link '>Zespoły <small class='muted'>(manager)</small></a><a href='/views/connectors' class='nav-link '>Połączenia API <small class='muted'>(manager)</small></a><a href='/views/plans' class='nav-link '>Plany wykonania (Planfile) <small class='muted'>(manager)</small></a><a href='/views/audit' class='nav-link '>Audyt operacji <small class='muted'>(manager)</small></a><a href='/views/billing' class='nav-link '>Płatności i Rozliczenia <small class='muted'>(billing)</small></a><a href='/views/orders' class='nav-link '>Zamówienia <small class='muted'>(billing)</small></a><a href='/views/invoices' class='nav-link '>Faktury <small class='muted'>(billing)</small></a><a href='/views/payments' class='nav-link '>Konfiguracja Płatności <small class='muted'>(billing)</small></a><a href='/views/billing_address' class='nav-link '>Adres rozliczeniowy <small class='muted'>(billing)</small></a><a href='/views/sync' class='nav-link '>Synchronizacja <small class='muted'>(config)</small></a><a href='/views/settings' class='nav-link '>Ustawienia <small class='muted'>(config)</small></a><a href='/views/diagnostics' class='nav-link active'>Ślad i odtwarzanie <small class='muted'>(config)</small></a><a href='/views/registry' class='nav-link '>Rejestr widoków <small class='muted'>(config)</small></a><a href='/views/downloads' class='nav-link '>Pobierz aplikację <small class='muted'>(config)</small></a>
+      <div class="nav-title">Powrót do aplikacji</div>
+      <a href="https://app.clonerd.com.local/?view=diagnostics&surface=config" class="nav-link" target="_blank">Otwórz w Clonerd App &rarr;</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <a href="/views" class="back-btn">&larr; Wszystkie widoki i mapa menu</a>
+    <h1>Ślad i odtwarzanie</h1>
+    <p>Narzędzie inspekcji DSL, podglądu śladu wykonania (Trace Events) oraz deterministycznego odtwarzania sesji (Replay) klatka po klatce.</p>
+
+    <div class="meta-box">
+      <div class="meta-item">
+        <strong>Kontekst (Surface)</strong>
+        <span><code>CONFIG</code></span>
+      </div>
+      <div class="meta-item">
+        <strong>Kanoniczny URI</strong>
+        <span><code>proc://clonerd.com/ui/diagnostics/v1</code></span>
+      </div>
+      <div class="meta-item">
+        <strong>URN Implementacji</strong>
+        <span><code>urn:clonerd:code:js:views:diagnostics</code></span>
+      </div>
+      <div class="meta-item">
+        <strong>Wzorzec URL</strong>
+        <span><code>/?view=diagnostics&surface=config</code></span>
+      </div>
+    </div>
+
+    <h2>1. Diagramy Procesów i Architektury</h2>
+    
+    <h3>A. Topologia nawigacji i wywołań akcji</h3>
+    <div class="diagram-box">
+      <div class="mermaid">
+flowchart TD
+    subgraph S["Kontekst: CONFIG"]
+        V["Widok: Ślad i odtwarzanie<br/><code>?view=diagnostics</code>"]
+    end
+    subgraph Actions["Dostępne akcje i procedury CQRS"]
+        A_0["replay<br/><small>Załadowanie i odtworzenie śladu DSL w piaskownicy</small>"]
+    end
+        V --> A_0
+
+      </div>
+    </div>
+
+    <h3>B. Maszyna stanów i cykl życia operacji</h3>
+    <div class="diagram-box">
+      <div class="mermaid">
+stateDiagram-v2
+    [*] --> Idle : Wejście do widoku Ślad i odtwarzanie
+    Idle --> FormOrFilter : Interakcja z kontrolkami
+    FormOrFilter --> CQRSCommand : Wywołanie akcji
+    CQRSCommand --> StateUpdated : Aktualizacja stanu i API
+    StateUpdated --> Idle : Odświeżenie widoku
+
+      </div>
+    </div>
+
+    <h3>C. Sekwencja wykonania CQRS</h3>
+    <div class="diagram-box">
+      <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor U as Użytkownik / Agent
+    participant UI as Interfejs (Ślad i odtwarzanie)
+    participant CQRS as Dyspozytor CQRS
+    participant API as Backend API (:8891)
+    participant DB as Baza / Runtime
+
+    U->>UI: Kliknięcie / Wywołanie akcji [replay]
+    UI->>CQRS: dispatch('replay', data)
+    CQRS->>API: Żądanie HTTP REST / RPC
+    API->>DB: Mutacja / Odczyt stanu
+    DB-->>API: Potwierdzenie zapisu
+    API-->>CQRS: Wynik operacji + ślad zdarzenia
+    CQRS-->>UI: Aktualizacja stanu (state)
+    UI-->>U: Re-render widoku i powiadomienie (toast)
+
+      </div>
+    </div>
+
+    <h2>2. Zarejestrowane Polecenia CQRS</h2>
+    <table>
+      <thead>
+        <tr><th>Akcja UI</th><th>Procedura URI</th><th>URN w kodzie</th><th>Opis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>replay</code></td><td><code>proc://clonerd.dev/cmd/replay/start/v1</code></td><td><code>urn:clonerd:code:js:actions:diagnostics#startReplay</code></td><td>Załadowanie i odtworzenie śladu DSL w piaskownicy</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Powiązane Endpointy API</h2>
+    <table>
+      <thead>
+        <tr><th>Metoda</th><th>Ścieżka REST</th><th>Opis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class='badge'>GET</span></td><td><code>/api/diagnostics/trace</code></td><td>Pobranie bieżącego śladu telemetrycznego</td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
