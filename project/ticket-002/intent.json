@@ -1,0 +1,84 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-002",
+  "summary": "Upgrade to wellmanifest 0.20.45 and add LICENSE",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    ".githooks/**",
+    ".github/**",
+    ".governance/**",
+    "AGENTS.md",
+    "project/**",
+    "wellmanifest_governance.py",
+    ".gitattributes",
+    ".gitignore",
+    "project.sh",
+    "project.bat",
+    "LICENSE",
+    "TODO.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "b557818e7827964a07b8ec8bdc9a38ef63dd78e3",
+    "targetBranch": "main",
+    "outcome": "Upgrade standard to 0.20.45 and add root LICENSE file.",
+    "nonGoals": [
+      "No product runtime behavior changes"
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 15,
+      "maxAffectedComponents": 5,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Upgrade governance adoption to 0.20.45 and provide root LICENSE.",
+      "components": [
+        {
+          "name": "governance-upgrade",
+          "paths": [
+            "**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "git revert"
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "bash project/governance-check.sh"
+        ],
+        "evidence": "Governance check passes cleanly."
+      }
+    ],
+    "standardAdoption": {
+      "sourceRepository": "wellmanifest/new-project",
+      "fromRevision": "368085282d0caa41cfa5ef2ec65644920566ae77",
+      "toRevision": "b2d596c01cec0c7fda934cc639ba2335971eccfe"
+    }
+  }
+}
