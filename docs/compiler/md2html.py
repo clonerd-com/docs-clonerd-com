@@ -13,6 +13,12 @@ from typing import Any
 
 from .autogrammar import ViewLogicDSLDocument
 from .code2dsl import SURFACES, VIEWS_DEF
+from .dsl2md import (
+    generate_markdown,
+    generate_view_mermaid_flow,
+    generate_view_mermaid_sequence,
+    generate_view_mermaid_state,
+)
 
 
 def generate_html_page(view: dict[str, Any]) -> str:
