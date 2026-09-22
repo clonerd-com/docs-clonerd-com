@@ -17,6 +17,7 @@ from .code2dsl import extract_view_logic_dsl
 from .dsl2md import compile_dsl_to_markdown
 from .i18n import DEFAULT_LOCALE, SUPPORTED_LOCALES, normalize_locale
 from .md2html import compile_dsl_to_html
+from .proc2md import extract_processes_catalog, generate_processes_markdown
 
 
 def run_pipeline(
@@ -81,6 +82,21 @@ def run_pipeline(
             else:
                 target_file.write_text(content, encoding="utf-8")
         print(f"   Processed {len(md_outputs)} Markdown documents for locale '{loc}'.")
+
+    # Stage 3.5: proc2md process catalog generation
+    print("-> [Stage 3.5: proc2md] Generating standalone Process URI documentation...")
+    processes = extract_processes_catalog(dsl_doc)
+    proc_md = generate_processes_markdown(processes)
+    proc_file = docs_dir / "PROCESSES.md"
+    if check_mode:
+        if not proc_file.exists() or proc_file.read_text(encoding="utf-8") != proc_md:
+            changes_needed += 1
+            print(f"   [CHECK FAIL] Processes documentation out of date: {proc_file}")
+        else:
+            print(f"   [CHECK OK] Processes documentation up to date: {proc_file}")
+    else:
+        proc_file.write_text(proc_md, encoding="utf-8")
+        print(f"   Compiled documentation for {len(processes)} process URIs into {proc_file}")
 
     # Stage 4: md2html compilation (optional/flagged)
     if update_public:
