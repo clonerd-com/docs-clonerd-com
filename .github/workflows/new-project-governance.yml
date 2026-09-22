@@ -101,6 +101,13 @@ jobs:
           set -euo pipefail
           command -v python3 >/dev/null
           python3 -c 'import sys; assert sys.version_info >= (3, 11), sys.version'
+      - name: Install wellman governance runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          standard_version="$(python3 -c 'import json; print(json.load(open(".governance/manifest.json", encoding="utf-8"))["standard"]["version"])')"
+          python3 -m pip install --disable-pip-version-check "wellman==${standard_version}"
+          wellman --version
       - name: Run the managed governance gate
         shell: bash
         env:
@@ -108,22 +115,14 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          python3 .governance/standard_pack_check.py --root . --format json
+          wellman check --root . --json
+          python3 .governance/standard_pack_check.py --root . --strict --format json
           arguments=(--root . --manifest .governance/manifest.json
             --lock .governance/manifest.lock.json
             --stack-profiles .governance/stack-profiles.json --actor ci)
           # A pull request is validated as a range; a scheduled or dispatched run
           # has no range, so it validates the repository as it stands.
           if [[ -n "${BASE_SHA:-}" && -n "${HEAD_SHA:-}" ]]; then
-            # The first adoption introduces the managed checker itself.  Its
-            # base cannot be validated by that checker yet; standard-pack
-            # validation above remains active.  Every later PR has the
-            # manifest in its base and therefore runs the full gate.
-            if git cat-file -e "$BASE_SHA:.governance/standard-adoption.json" 2>/dev/null; then
-              arguments+=(--base "$BASE_SHA" --head "$HEAD_SHA")
-            else
-              echo "Initial Wellmanifest adoption detected; deferring range enforcement until the next PR."
-              exit 0
-            fi
+            arguments+=(--base "$BASE_SHA" --head "$HEAD_SHA")
           fi
           python3 .governance/governance_check.py "${arguments[@]}"
