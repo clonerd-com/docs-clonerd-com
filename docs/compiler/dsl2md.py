@@ -1,7 +1,7 @@
 """
 dsl2md translator:
 Translates intermediate Semcod View-Logic DSL AST into human-readable Markdown documentation
-enriched with Mermaid.js diagrams, CQRS tables, and frontmatter metadata.
+enriched with Mermaid.js diagrams, CQRS tables, frontmatter metadata, and multi-language i18n support.
 """
 from __future__ import annotations
 
@@ -12,24 +12,35 @@ from typing import Any
 
 from .autogrammar import ViewAST, ViewLogicDSLDocument
 from .code2dsl import SURFACES, VIEWS_DEF
+from .i18n import DEFAULT_LOCALE, get_i18n, normalize_locale
 
-def generate_view_mermaid_flow(view: dict[str, Any]) -> str:
+
+def generate_view_mermaid_flow(view: dict[str, Any], locale: str = DEFAULT_LOCALE) -> str:
+    norm_loc = normalize_locale(locale)
+    i18n = get_i18n(norm_loc)
     surface = view["surface"]
     label = view["label"]
     actions = view["cqrs_commands"]
     action_nodes = "\n".join([f'        A_{i}["{a["action"]}<br/><small>{a["desc"]}</small>"]' for i, a in enumerate(actions)])
     action_edges = "\n".join([f'        V --> A_{i}' for i, a in enumerate(actions)])
+
+    ctx_label = "Kontekst" if norm_loc == "pl" else i18n["surface_label"]
+    view_label = "Widok" if norm_loc == "pl" else i18n["th_name"]
+    actions_title = "Dostępne akcje i procedury CQRS" if norm_loc == "pl" else i18n["sec_cqrs"]
+
     return f"""flowchart TD
-    subgraph S["Kontekst: {surface.upper()}"]
-        V["Widok: {label}<br/><code>?view={view['id']}</code>"]
+    subgraph S["{ctx_label}: {surface.upper()}"]
+        V["{view_label}: {label}<br/><code>?view={view['id']}</code>"]
     end
-    subgraph Actions["Dostępne akcje i procedury CQRS"]
+    subgraph Actions["{actions_title}"]
 {action_nodes}
     end
 {action_edges}
 """
 
-def generate_view_mermaid_state(view: dict[str, Any]) -> str:
+
+def generate_view_mermaid_state(view: dict[str, Any], locale: str = DEFAULT_LOCALE) -> str:
+    # State transition semantics
     if view["id"] == "plans":
         return """stateDiagram-v2
     [*] --> Draft : Intencja użytkownika
@@ -70,9 +81,13 @@ def generate_view_mermaid_state(view: dict[str, Any]) -> str:
     StateUpdated --> Idle : Odświeżenie widoku
 """
 
-def generate_view_mermaid_sequence(view: dict[str, Any]) -> str:
+
+def generate_view_mermaid_sequence(view: dict[str, Any], locale: str = DEFAULT_LOCALE) -> str:
+    norm_loc = normalize_locale(locale)
     first_cmd = view["cqrs_commands"][0]["action"] if view["cqrs_commands"] else "view.open"
-    return f"""sequenceDiagram
+
+    if norm_loc == "pl":
+        return f"""sequenceDiagram
     autonumber
     actor U as Użytkownik / Agent
     participant UI as Interfejs ({view['label']})
@@ -89,8 +104,29 @@ def generate_view_mermaid_sequence(view: dict[str, Any]) -> str:
     CQRS-->>UI: Aktualizacja stanu (state)
     UI-->>U: Re-render widoku i powiadomienie (toast)
 """
+    i18n = get_i18n(norm_loc)
+    m = i18n["mermaid_labels"]
+    return f"""sequenceDiagram
+    autonumber
+    actor U as {m['actor_user']}
+    participant UI as Interfejs ({view['label']})
+    participant CQRS as CQRS Dispatcher
+    participant API as Backend API (:8891)
+    participant DB as DB / Runtime
 
-def generate_markdown(view: dict[str, Any]) -> str:
+    U->>UI: Action [{first_cmd}]
+    UI->>CQRS: dispatch('{first_cmd}', data)
+    CQRS->>API: HTTP REST / RPC
+    API->>DB: State Read / Mutation
+    DB-->>API: OK
+    API-->>CQRS: Result + Trace
+    CQRS-->>UI: State Update
+    UI-->>U: Re-render & Notification
+"""
+
+
+def generate_markdown(view: dict[str, Any], locale: str = DEFAULT_LOCALE) -> str:
+    norm_loc = normalize_locale(locale)
     frontmatter = {
         "schema": "wellmanifest.view-doc/v1",
         "id": view["id"],
@@ -117,11 +153,12 @@ def generate_markdown(view: dict[str, Any]) -> str:
         for ep in view["api_endpoints"]
     ])
 
-    flow_diagram = generate_view_mermaid_flow(view)
-    state_diagram = generate_view_mermaid_state(view)
-    seq_diagram = generate_view_mermaid_sequence(view)
+    flow_diagram = generate_view_mermaid_flow(view, locale=norm_loc)
+    state_diagram = generate_view_mermaid_state(view, locale=norm_loc)
+    seq_diagram = generate_view_mermaid_sequence(view, locale=norm_loc)
 
-    return f"""---
+    if norm_loc == "pl":
+        return f"""---
 # Metadane widoku i mapowanie procesów w systemie Clonerd
 {yaml_header}
 ---
@@ -184,22 +221,85 @@ def generate_markdown(view: dict[str, Any]) -> str:
 3. **Automatyzacja:** Wszystkie procedury posiadają identyfikatory URI `proc://`, co pozwala na ich sterowanie przez autonomicznego agenta w trybie **AUTO** lub poprzez paletę komend (`Ctrl+K`).
 """
 
-def generate_unified_index() -> str:
-    sections = []
-    for s_key, s_data in SURFACES.items():
-        v_list = [v for v in VIEWS_DEF if v["id"] in s_data["views"]]
-        cards = "\n".join([
-            f"- **[{v['label']}](./views/{v['id']}.md)** (`view={v['id']}`): {v['description']}"
-            for v in v_list
-        ])
-        sections.append(f"""### Kontekst: {s_data['title']}
+    i18n = get_i18n(norm_loc)
+    return f"""---
+# View metadata and process mapping in Clonerd system
+{yaml_header}
+---
+
+# {view['label']} (`view={view['id']}`)
+
+> **{i18n['view_context']}:** `{view['surface'].upper()}`  
+> **{i18n['view_canonical_uri']}:** `proc://clonerd.com/ui/{view['id']}/v1`  
+> **URN:** `urn:clonerd:code:js:views:{view['id']}`  
+> **{i18n['view_route_pattern']}:** `{view['route_pattern']}`  
+> **{i18n['view_roles']}:** {', '.join([f'`{r}`' for r in view['roles']])}
+
+---
+
+## {i18n['sec_purpose']}
+
+{view['description']}
+
+---
+
+## {i18n['sec_flow']}
+```mermaid
+{flow_diagram}
+```
+
+## {i18n['sec_state']}
+```mermaid
+{state_diagram}
+```
+
+## {i18n['sec_sequence']}
+```mermaid
+{seq_diagram}
+```
+
+---
+
+## {i18n['sec_cqrs']}
+
+| {i18n['th_action']} | {i18n['th_proc_uri']} | {i18n['th_code_urn']} | {i18n['th_desc']} |
+|---|---|---|---|
+{actions_table}
+
+---
+
+## {i18n['sec_api']}
+
+| {i18n['th_method']} | {i18n['th_path']} | {i18n['th_desc']} |
+|---|---|---|
+{api_table}
+
+---
+
+## {i18n['sec_plan_rule']}
+
+{i18n['plan_rule_desc']}
+"""
+
+
+def generate_unified_index(locale: str = DEFAULT_LOCALE) -> str:
+    norm_loc = normalize_locale(locale)
+    if norm_loc == "pl":
+        sections = []
+        for s_key, s_data in SURFACES.items():
+            v_list = [v for v in VIEWS_DEF if v["id"] in s_data["views"]]
+            cards = "\n".join([
+                f"- **[{v['label']}](./views/{v['id']}.md)** (`view={v['id']}`): {v['description']}"
+                for v in v_list
+            ])
+            sections.append(f"""### Kontekst: {s_data['title']}
 {s_data['description']}
 
 {cards}
 """)
 
-    sections_text = "\n".join(sections)
-    return f"""# Zunifikowana Mapa Menu, Kontekstów i Akcji Clonerd
+        sections_text = "\n".join(sections)
+        return f"""# Zunifikowana Mapa Menu, Kontekstów i Akcji Clonerd
 
 Dokumentacja referencyjna generowana automatycznie z kodu źródłowego i schematów katalogu platformy Clonerd.
 Zapewnia pełną zgodność metadanych procesów (`proc://`), akcji CQRS i widoków aplikacji.
@@ -276,14 +376,106 @@ sequenceDiagram
 *Dokument wygenerowany automatycznie przez `docs/generate_view_docs.py` — weryfikowany w ramach `wellman check`.*
 """
 
+    i18n = get_i18n(norm_loc)
+    surfaces_data = i18n["surfaces"]
+    sections = []
+    for s_key, s_data in SURFACES.items():
+        loc_s = surfaces_data.get(s_key, s_data)
+        v_list = [v for v in VIEWS_DEF if v["id"] in s_data["views"]]
+        cards = "\n".join([
+            f"- **[{v['label']}](./views/{v['id']}.md)** (`view={v['id']}`): {v['description']}"
+            for v in v_list
+        ])
+        sections.append(f"### {i18n['surface_label']}: {loc_s['title']}\n{loc_s['description']}\n\n{cards}\n")
 
-def compile_dsl_to_markdown(doc: ViewLogicDSLDocument) -> dict[str, str]:
+    sections_text = "\n".join(sections)
+    m = i18n["mermaid_labels"]
+    return f"""# {i18n['menu_title']}
+
+{i18n['menu_intro']}
+
+---
+
+## {i18n['sec_topology']}
+
+```mermaid
+flowchart TD
+    App["{m['app']}"]
+    App --> W["{m['work']}"]
+    App --> M["{m['manager']}"]
+    App --> B["{m['billing']}"]
+    App --> C["{m['config']}"]
+
+    W --> W1["overview"]
+    W --> W2["services"]
+    W --> W3["accounts"]
+    W --> W4["hosts"]
+    W --> W5["devices"]
+
+    M --> M1["manager"]
+    M --> M2["teams"]
+    M --> M3["connectors"]
+    M --> M4["plans"]
+    M --> M5["audit"]
+
+    B --> B1["billing"]
+    B --> B2["orders"]
+    B --> B3["invoices"]
+    B --> B4["payments"]
+    B --> B5["billing_address"]
+
+    C --> C1["connectors"]
+    C --> C2["sync"]
+    C --> C3["settings"]
+    C --> C4["diagnostics"]
+    C --> C5["registry"]
+    C --> C6["downloads"]
+```
+
+---
+
+## {i18n['sec_views_by_surface']}
+
+{sections_text}
+
+---
+
+## {i18n['sec_plan_approval']}
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as {m['actor_user']}
+    participant Form as {m['participant_form']}
+    participant Plan as {m['participant_plan']}
+    participant Review as {m['participant_review']}
+    participant Exec as {m['participant_exec']}
+
+    U->>Form: {m['seq_step1']}
+    Form->>Plan: {m['seq_step2']}
+    Note over Plan: {m['seq_note']}
+    Plan-->>Review: {m['seq_step3']}
+    Review-->>U: {m['seq_step4']}
+    U->>Exec: {m['seq_step5']}
+    Exec->>Exec: {m['seq_step6']}
+    Exec-->>U: {m['seq_step7']}
+```
+
+---
+
+{i18n['footer_note']}
+"""
+
+
+def compile_dsl_to_markdown(doc: ViewLogicDSLDocument, locale: str = DEFAULT_LOCALE) -> dict[str, str]:
     """Compiles DSL document into a dictionary of relative paths and their markdown contents."""
     outputs: dict[str, str] = {}
-    
+    norm_loc = normalize_locale(locale)
+    prefix = "" if norm_loc == "pl" else f"i18n/{norm_loc}/"
+
     # Unified index
-    outputs["MENU_AND_ACTIONS.md"] = generate_unified_index()
-    
+    outputs[f"{prefix}MENU_AND_ACTIONS.md"] = generate_unified_index(locale=norm_loc)
+
     # Per-view markdown documents
     for v_id, v_ast in doc.views.items():
         v_dict = asdict(v_ast)
@@ -291,6 +483,6 @@ def compile_dsl_to_markdown(doc: ViewLogicDSLDocument) -> dict[str, str]:
             {k: v for k, v in c.items() if v is not None and (k != "params" or v)}
             for c in v_dict["cqrs_commands"]
         ]
-        outputs[f"views/{v_id}.md"] = generate_markdown(v_dict)
-        
+        outputs[f"{prefix}views/{v_id}.md"] = generate_markdown(v_dict, locale=norm_loc)
+
     return outputs
