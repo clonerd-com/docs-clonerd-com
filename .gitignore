@@ -1,0 +1,9 @@
+.worktrees/
+.subactor/cache/
+.subactor/leases/
+.subactor/receipts/
+.recovery/
+__pycache__/
+*.pyc
+.DS_Store
+*.swp

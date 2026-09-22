@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERR_AUTH_UNAUTHORIZED — Clonerd Runbook</title>
+  <style>
+    :root {
+      --bg: #0d1117; --sidebar-bg: #161b22; --card-bg: #21262d; --border: #30363d;
+      --text: #c9d1d9; --text-bright: #f0f6fc; --text-muted: #8b949e;
+      --accent: #d29922; --code-bg: #161b22; --font-mono: monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); padding: 40px; }
+    .container { max-width: 800px; margin: 0 auto; }
+    .badge { background: #d2992222; color: #d29922; border: 1px solid #d2992266; padding: 4px 8px; border-radius: 4px; font-weight: 700; }
+    h1 { color: var(--text-bright); margin: 16px 0; }
+    h2 { color: var(--text-bright); margin: 24px 0 12px; }
+    p, li { line-height: 1.6; margin-bottom: 12px; }
+    ul { margin-left: 24px; }
+    code { font-family: var(--font-mono); }
+    a { color: #58a6ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <p><a href="/">&larr; Powrót do dokumentacji</a></p>
+    <span class="badge">AUTHENTICATION • WARNING</span>
+    <h1>ERR_AUTH_UNAUTHORIZED</h1>
+    <p><strong>Brak autoryzacji lub wygasła sesja logowania.</strong></p>
+    
+    <h2>Przyczyna błędu</h2>
+    <p>Żądanie dotyczyło chronionego zasobu lub tenanta, ale nagłówek nie zawierał ważnego tokenu sesji lub ciasteczko sesyjne wygasło.</p>
+
+    <h2>Rozwiązanie</h2>
+    <ul>
+      <li>Zaloguj się ponownie przez panel logowania (<a href="https://app.clonerd.com.local/?auth=login">Logowanie</a>).</li>
+      <li>Jeśli problem występuje mimo poprawnego logowania, sprawdź czy przeglądarka nie blokuje ciasteczek na domenach lokalnych.</li>
+    </ul>
+  </div>
+</body>
+</html>

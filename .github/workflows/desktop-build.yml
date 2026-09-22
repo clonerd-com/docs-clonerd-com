@@ -1,0 +1,45 @@
+name: Desktop builds (unsigned staging)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            label: windows-x64
+          - os: ubuntu-24.04
+            label: linux-x64
+          - os: ubuntu-24.04-arm
+            label: linux-arm64
+          - os: macos-15-intel
+            label: macos-x64
+          - os: macos-15
+            label: macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Backend and packaging dependencies
+        run: python -m pip install -r requirements.txt -r desktop/requirements.txt
+      - name: Qt backend for Linux builds
+        if: runner.os == 'Linux'
+        run: python -m pip install 'pywebview[qt]==6.1'
+      - name: Regenerate registries and shell
+        run: |
+          python scripts/build-ui-registry.py
+          python scripts/build-sw.py
+      - name: Native build
+        run: python desktop/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clonerd-${{ matrix.label }}-unsigned
+          path: artifacts/*
+          if-no-files-found: error
+# Staging only. No auto-publication, signing key, or notarization is implied.
+# Runner labels and dependency wheels must be confirmed when this workflow is run.

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "wellmanifest.logs/contract-bundle/v1",
+  "version": "0.1.0",
+  "projection": "canonical-jsonl",
+  "hashProfile": "wellmanifest-canonical-json-v1+SHA-256",
+  "processes": {
+    "inspect": "logs://repository/contracts/query/inspect",
+    "validate": "logs://repository/events/query/validate",
+    "append": "logs://stream/events/command/append",
+    "registerError": "logs://repository/errors/command/register"
+  },
+  "diagnosticCodes": [
+    "ERR_INVITE_CODE_INVALID",
+    "ERR_DEMO_DB_RESET_FAILED",
+    "ERR_AUTH_UNAUTHORIZED"
+  ],
+  "vocabulary": {
+    "severities": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+    ],
+    "eventTypes": [
+      "contract_registered",
+      "error_raised",
+      "auth_attempted",
+      "auth_failed",
+      "auth_succeeded",
+      "demo_db_reset_started",
+      "demo_db_reset_completed",
+      "demo_db_reset_failed"
+    ],
+    "outcomes": [
+      "ACCEPTED",
+      "REJECTED",
+      "SUCCEEDED",
+      "FAILED"
+    ],
+    "errorCategories": [
+      "SECURITY",
+      "STORAGE",
+      "AUTHENTICATION",
+      "CONTRACT"
+    ]
+  }
+}

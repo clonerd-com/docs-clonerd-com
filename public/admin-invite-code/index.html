@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kod zaproszenia od administratora — Clonerd Docs</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --sidebar-bg: #161b22;
+      --card-bg: #21262d;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --code-bg: #161b22;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+    aside.sidebar {
+      width: 280px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-bright);
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .brand-badge {
+      font-size: 0.75rem;
+      background: #1f6feb22;
+      color: var(--accent);
+      border: 1px solid #1f6feb66;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    nav.nav-section { display: flex; flex-direction: column; gap: 6px; }
+    .nav-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+    .nav-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--card-bg);
+      color: var(--accent-hover);
+    }
+    main.content {
+      flex: 1;
+      padding: 40px 48px;
+      max-width: 960px;
+    }
+    h1 {
+      font-size: 2rem;
+      color: var(--text-bright);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 1.4rem;
+      color: var(--text-bright);
+      margin-top: 32px;
+      margin-bottom: 12px;
+    }
+    h3 {
+      font-size: 1.1rem;
+      color: var(--text-bright);
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+    p { margin-bottom: 16px; }
+    ul, ol { margin-left: 24px; margin-bottom: 16px; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+    pre code { background: none; padding: 0; border: none; }
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--card-bg);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="/" class="brand">
+      <span>Clonerd Docs</span>
+      <span class="brand-badge">v0.1</span>
+    </a>
+    <nav class="nav-section">
+      <div class="nav-title">Guides & Security</div>
+      <a href="/admin-invite-code" class="nav-link active">Administrator Invite Code</a>
+      <a href="/demo-mode" class="nav-link">Demo Mode & Database</a>
+      <a href="/domain-routing" class="nav-link">URL & Domain Routing</a>
+      
+      <div class="nav-title">Diagnostics & Errors</div>
+      <a href="/errors/ERR_INVITE_CODE_INVALID" class="nav-link">ERR_INVITE_CODE_INVALID</a>
+      <a href="/errors/ERR_DEMO_DB_RESET_FAILED" class="nav-link">ERR_DEMO_DB_RESET_FAILED</a>
+      <a href="/errors/ERR_AUTH_UNAUTHORIZED" class="nav-link">ERR_AUTH_UNAUTHORIZED</a>
+      
+      <div class="nav-title">Ecosystem Links</div>
+      <a href="https://app.clonerd.com.local" class="nav-link" target="_blank">App Shell &rarr;</a>
+      <a href="https://user.clonerd.com.local" class="nav-link" target="_blank">User Identity &rarr;</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <h1>Kod zaproszenia od administratora (Administrator Invite Code)</h1>
+    
+    <div class="callout">
+      <strong>Podsumowanie:</strong> Kod zaproszenia od administratora (<code>CLONERD_INVITE_CODE</code>) chroni publiczną instancję Clonerd przed nieautoryzowanym zakładaniem kont, nadużywaniem zasobów (w tym kosztownych tokenów LLM / modeli AI) oraz gwarantuje bezpieczną izolację tenantów w środowiskach chmurowych.
+    </div>
+
+    <h2>Do czego potrzebny jest ten kod?</h2>
+    <p>W systemie Clonerd podczas rejestracji nowego konta w panelu <code>Utwórz konto</code> (auth: register) wymagane jest podanie kodu zaproszenia. Służy to trzem celom:</p>
+    <ol>
+      <li><strong>Ochrona zasobów AI i maszyn wirtualnych:</strong> Każdy zarejestrowany użytkownik uzyskuje dostęp do runtime agentów, bramek LLM (LiteLLM) oraz cyfrowych bliźniaków. Brak zaproszeń spowodowałby natychmiastowe narażenie instancji na automatyczne boty i koszty tokenów.</li>
+      <li><strong>Kontrola dostępu do klastra:</strong> Administrator klastra lub firmy decyduje, kto może utworzyć środowisko robocze w organizacji.</li>
+      <li><strong>Dystrybucja w trybie zamkniętej bety / pilotażu:</strong> Pozwala na bezpieczne udostępnianie systemu wybranym użytkownikom bez konieczności zamykania całej domeny za VPN.</li>
+    </ol>
+
+    <h2>Różnica między trybem lokalnym a produkcyjnym</h2>
+    <ul>
+      <li><strong>Tryb lokalny / deweloperski (Local / Dev):</strong> Przy uruchomieniu deweloperskim (<code>CLONERD_ROLE=local</code>) walidacja kodu zaproszenia może być wyłączona lub formularz jest automatycznie wypełniany domyślnym kluczem deweloperskim.</li>
+      <li><strong>Tryb chmurowy / produkcyjny (Cloud / Prod):</strong> Zmienna środowiskowa <code>CLONERD_INVITE_CODE</code> jest obowiązkowa (<code>Set CLONERD_INVITE_CODE</code> w <code>compose.yml</code>). Próba rejestracji z niepoprawnym kodem zwraca błąd <code>ERR_INVITE_CODE_INVALID</code>.</li>
+    </ul>
+
+    <h2>Jak administrator konfiguruje kod zaproszenia?</h2>
+    <p>Kod jest konfigurowany w pliku środowiskowym <code>.env</code> serwera:</p>
+    <pre><code># deployment/.env
+CLONERD_INVITE_CODE="TWÓJ_TAJNY_KOD_ZAPROSZENIA_DLA_ZESPOLU"</code></pre>
+    
+    <p>Po zmianie kodu wystarczy zrestartować usługę aplikacji:</p>
+    <pre><code>docker compose restart app</code></pre>
+
+    <h2>Co zrobić w przypadku błędu rejestracji?</h2>
+    <p>Jeśli wprowadzony kod jest odrzucany:</p>
+    <ul>
+      <li>Upewnij się, że nie ma literówek ani zbędnych spacji na początku lub końcu.</li>
+      <li>Skontaktuj się z administratorem instancji w celu wydania aktualnego kodu zaproszenia.</li>
+      <li>Zobacz runbook: <a href="/errors/ERR_INVITE_CODE_INVALID"><code>ERR_INVITE_CODE_INVALID</code></a>.</li>
+    </ul>
+  </main>
+</body>
+</html>

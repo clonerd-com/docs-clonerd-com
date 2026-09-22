@@ -1,0 +1,7 @@
+{
+  "name": "docs-clonerd-com",
+  "domain": "docs.clonerd.com",
+  "local": "docs.clonerd.com.local",
+  "role": "documentation",
+  "service": "docs"
+}
