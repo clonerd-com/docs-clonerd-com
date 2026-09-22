@@ -1,0 +1,1042 @@
+{
+  "schema": "semcod.view-logic.dsl/v1",
+  "generator": "code2dsl/v1",
+  "sources_digest": "736615f431273c5681cdea02e3dcd03d1d01aeae66da177175e753f62f473b7a",
+  "dsl_digest": "2b64c6b76c228edec29e2e29bc448e36938eb50a0fe91831006ddbf0206a83ef",
+  "surfaces": {
+    "work": {
+      "id": "work",
+      "title": "WORK",
+      "description": "Kontekst codziennej pracy operacyjnej — zarządzanie tożsamościami cyfrowych bliźniaków (Digital Twins), fizycznymi i wirtualnymi maszynami, skanowanie urządzeń i dostęp do aplikacji.",
+      "views": [
+        "overview",
+        "services",
+        "accounts",
+        "hosts",
+        "devices"
+      ]
+    },
+    "manager": {
+      "id": "manager",
+      "title": "MANAGER",
+      "description": "Kontekst managerski — nadzór nad projektami, tablica zadań Kanban (zintegrowana z GitHub / Jira / .planfile), konektory API i modele LLM per zespół, zatwierdzanie audytowalnych planów zmian oraz rejestr audytu.",
+      "views": [
+        "manager",
+        "teams",
+        "connectors",
+        "plans",
+        "audit"
+      ]
+    },
+    "billing": {
+      "id": "billing",
+      "title": "ROZLICZENIA / BILLING",
+      "description": "Kontekst finansowo-księgowy — zamówienia, faktury VAT zintegrowane z KSeF i wFirma, konfiguracja kart płatniczych oraz dane rozliczeniowe firmy.",
+      "views": [
+        "billing",
+        "orders",
+        "invoices",
+        "payments",
+        "billing_address"
+      ]
+    },
+    "config": {
+      "id": "config",
+      "title": "ADMIN / CONFIG",
+      "description": "Kontekst konfiguracji technicznej i platformowej — synchronizacja stanu P2P, preferencje motywu i układu, ślad zdarzeń DSL i odtwarzanie sesji, rejestr schematów oraz centrum pobierania instalatorów.",
+      "views": [
+        "connectors",
+        "sync",
+        "settings",
+        "diagnostics",
+        "registry",
+        "downloads"
+      ]
+    }
+  },
+  "views": {
+    "overview": {
+      "id": "overview",
+      "label": "Przegląd",
+      "surface": "work",
+      "icon": "grid",
+      "entity": null,
+      "description": "Centralny pulpit operacyjny użytkownika. Prezentuje podsumowanie tożsamości cyfrowych (Digital Twins), status węzłów roboczych, aktywne sesje noVNC oraz skróty do inspekcji środowiska.",
+      "route_pattern": "/?view=overview&surface=work",
+      "roles": [
+        "admin",
+        "team",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "view.open",
+          "uri": "proc://clonerd.dev/cmd/view/open/v1",
+          "urn": "urn:clonerd:code:js:actions:navigation#openView",
+          "desc": "Przejście do wybranego widoku z zachowaniem kontekstu",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "mode.set",
+          "uri": "proc://clonerd.dev/cmd/ui/mode/v1",
+          "urn": "urn:clonerd:code:js:actions:navigation#setMode",
+          "desc": "Przełączenie trybu działania (user, demo, auto)",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "chat.toggle",
+          "uri": "proc://clonerd.dev/cmd/chat/toggle/v1",
+          "urn": "urn:clonerd:code:js:actions:chat#toggleChat",
+          "desc": "Otwarcie lub zwinięcie bocznego panelu asystenta / czatu",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "twin.open",
+          "uri": "proc://clonerd.dev/cmd/twin/open/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#openTwin",
+          "desc": "Uruchomienie sesji zdalnego pulpitu noVNC na hoście docelowym",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "device.scan",
+          "uri": "proc://clonerd.dev/cmd/device/scan/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#scanDevice",
+          "desc": "Skanowanie lokalnego środowiska w poszukiwaniu agentów, profili i MCP",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/records",
+          "desc": "Pobranie listy konfiguracji kont i maszyn"
+        },
+        {
+          "method": "GET",
+          "path": "/api/discovery/scan",
+          "desc": "Skanowanie kont AI, modeli i serwerów MCP"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/overview.js"
+      ]
+    },
+    "accounts": {
+      "id": "accounts",
+      "label": "Moje nerdy (Digital Twins)",
+      "surface": "work",
+      "icon": "nerd",
+      "entity": "account",
+      "description": "Rejestr i konfigurator cyfrowych bliźniaków (Digital Twins). Pozwala na łączenie tożsamości przeglądarek, subskrypcji AI i narzędzi programistycznych w spójne profile przypisane do projektów i maszyn.",
+      "route_pattern": "/?view=accounts&tab={cards|table|add|edit}&item={id}&surface=work",
+      "roles": [
+        "admin",
+        "team"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "collection.tab",
+          "uri": "proc://clonerd.dev/cmd/collection/tab/v1",
+          "urn": "urn:clonerd:code:js:actions:collection#switchTab",
+          "desc": "Przełączanie widoku między kafelkami, tabelą a dodawaniem",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "record.save",
+          "uri": "proc://clonerd.dev/cmd/record/save/v1",
+          "urn": "urn:clonerd:code:js:actions:collection#saveRecord",
+          "desc": "Przygotowanie planu zapisu konfiguracji nerda (IaC)",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "record.delete",
+          "uri": "proc://clonerd.dev/cmd/record/delete/v1",
+          "urn": "urn:clonerd:code:js:actions:collection#deleteRecord",
+          "desc": "Przygotowanie planu usunięcia tożsamości nerda",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "projects.fetch",
+          "uri": "proc://clonerd.dev/cmd/projects/fetch/v1",
+          "urn": "urn:clonerd:code:js:actions:projects#fetch",
+          "desc": "Pobranie listy projektów z podłączonych integracji API",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "project.set",
+          "uri": "proc://clonerd.dev/cmd/project/set/v1",
+          "urn": "urn:clonerd:code:js:actions:projects#set",
+          "desc": "Przypisanie wybranego projektu do formularza nerda",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/records",
+          "desc": "Pobranie zarejestrowanych nerdów"
+        },
+        {
+          "method": "POST",
+          "path": "/api/plans",
+          "desc": "Przygotowanie audytowalnego planu zmiany nerda"
+        },
+        {
+          "method": "GET",
+          "path": "/api/projects",
+          "desc": "Lista projektów zintegrowanych z platformą"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/accounts.js"
+      ]
+    },
+    "hosts": {
+      "id": "hosts",
+      "label": "Hosty i Maszyny",
+      "surface": "work",
+      "icon": "server",
+      "entity": "host",
+      "description": "Zarządzanie infrastrukturą wykonawczą: lokalne stacje robocze, zdalne serwery VPS oraz dedykowane maszyny z GPU (np. pc-nvidia) ze zintegrowanym podglądem sesji noVNC.",
+      "route_pattern": "/?view=hosts&tab={cards|table|add|edit}&item={id}&surface=work",
+      "roles": [
+        "admin",
+        "team"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "address.set",
+          "uri": "proc://clonerd.dev/cmd/address/set/v1",
+          "urn": "urn:clonerd:code:js:actions:hosts#setAddress",
+          "desc": "Automatyczne uzupełnienie adresu hosta na podstawie wykrytego węzła",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "twin.open",
+          "uri": "proc://clonerd.dev/cmd/twin/open/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#openTwin",
+          "desc": "Otwarcie interaktywnego pulpitu noVNC i kontrolera Prepanel",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "twin.heal",
+          "uri": "proc://clonerd.dev/cmd/twin/heal/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#healTwin",
+          "desc": "Autonomiczna naprawa geometrii okien EWMH i sesji X11",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/hosts/{id}/twin",
+          "desc": "Status sesji Digital Twin na maszynie"
+        },
+        {
+          "method": "POST",
+          "path": "/api/hosts/{id}/twin/action",
+          "desc": "Wywołanie akcji kontrolera maszyny"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/hosts.js"
+      ]
+    },
+    "services": {
+      "id": "services",
+      "label": "Usługi i Aplikacje",
+      "surface": "work",
+      "icon": "bolt",
+      "entity": "service",
+      "description": "Wykaz usług gotowych do sklonowania: serwery MCP (FileSystem, Git, Terminal), proxy LLM (Ollama, SubLLM), konta dostawców AI oraz aplikacje deweloperskie (Cursor, VS Code, przeglądarki).",
+      "route_pattern": "/?view=services&surface=work",
+      "roles": [
+        "admin",
+        "team",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "service.ping",
+          "uri": "proc://clonerd.dev/cmd/service/ping/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#pingService",
+          "desc": "Sprawdzenie dostępności usługi i pomiar opóźnienia w czasie rzeczywistym",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "platform.open",
+          "uri": "proc://clonerd.dev/cmd/platform/open/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#openDetails",
+          "desc": "Szczegółowy podgląd parametrów i stanu integracji usługi",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/services",
+          "desc": "Lista zainstalowanych i wykrytych usług"
+        },
+        {
+          "method": "POST",
+          "path": "/api/services/{id}/ping",
+          "desc": "Diagnostyka stanu wybranej usługi"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/services.js"
+      ]
+    },
+    "devices": {
+      "id": "devices",
+      "label": "Urządzenia",
+      "surface": "work",
+      "icon": "monitor",
+      "entity": "device",
+      "description": "Wykaz sparowanych komputerów i urządzeń użytkownika. Pozwala na bezpieczne łączenie fizycznych maszyn za pomocą jednorazowych kodów parowania (Pairing Codes).",
+      "route_pattern": "/?view=devices&surface=work",
+      "roles": [
+        "admin",
+        "team"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "pair-check.submit",
+          "uri": "proc://clonerd.dev/cmd/pair/check/v1",
+          "urn": "urn:clonerd:code:js:actions:auth#pairCheck",
+          "desc": "Weryfikacja wprowadzonego kodu parowania nowego urządzenia",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "pair-approve.submit",
+          "uri": "proc://clonerd.dev/cmd/pair/approve/v1",
+          "urn": "urn:clonerd:code:js:actions:auth#pairApprove",
+          "desc": "Zatwierdzenie dodania urządzenia do tożsamości użytkownika",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/devices",
+          "desc": "Lista sparowanych urządzeń"
+        },
+        {
+          "method": "POST",
+          "path": "/api/devices/approve",
+          "desc": "Autoryzacja urządzenia w sieci tożsamości"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/devices.js"
+      ]
+    },
+    "manager": {
+      "id": "manager",
+      "label": "Manager: Projekty i Tickety",
+      "surface": "manager",
+      "icon": "activity",
+      "entity": null,
+      "description": "Widok koordynacji prac i autonomicznego agenta. Zawiera tablicę zadań Kanban (Backlog, W toku, Review, Gotowe), konsolę poleceń agenta oraz zestawienie projektów i podłączonych konektorów.",
+      "route_pattern": "/?view=manager&surface=manager",
+      "roles": [
+        "admin",
+        "team"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "planfile.load",
+          "uri": "proc://clonerd.dev/cmd/planfile/load/v1",
+          "urn": "urn:clonerd:code:js:actions:planfile#load",
+          "desc": "Pobranie zadań ze sprintów GitHub / Jira / .planfile",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "mode.set",
+          "uri": "proc://clonerd.dev/cmd/ui/mode/v1",
+          "urn": "urn:clonerd:code:js:actions:navigation#setMode",
+          "desc": "Uruchomienie autonomicznego trybu AUTO raportującego na tablicy",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/projects",
+          "desc": "Projekty powiązane z zadaniami i zespołami"
+        },
+        {
+          "method": "GET",
+          "path": "/api/planfile/tickets",
+          "desc": "Zadania i zgłoszenia zintegrowane w sprintach"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/manager.js"
+      ]
+    },
+    "teams": {
+      "id": "teams",
+      "label": "Zespoły",
+      "surface": "manager",
+      "icon": "grid",
+      "entity": "team",
+      "description": "Zarządzanie strukturą organizacyjną, budżetami miesięcznymi USD na zapytania LLM oraz członkami zespołu z rolami (Admin / Member).",
+      "route_pattern": "/?view=teams&tab={cards|table|add|edit}&item={id}&surface=manager",
+      "roles": [
+        "admin",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "platform.add",
+          "uri": "proc://clonerd.dev/cmd/platform/add/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#addRecord",
+          "desc": "Otwarcie formularza tworzenia nowego zespołu",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "platform.edit",
+          "uri": "proc://clonerd.dev/cmd/platform/edit/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#editRecord",
+          "desc": "Edycja nazwy i budżetu zespołu",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/teams",
+          "desc": "Pobranie zespołów użytkownika"
+        },
+        {
+          "method": "POST",
+          "path": "/api/teams",
+          "desc": "Utworzenie nowego zespołu"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/teams.js"
+      ]
+    },
+    "connectors": {
+      "id": "connectors",
+      "label": "Połączenia API",
+      "surface": "manager",
+      "icon": "settings",
+      "entity": "connector",
+      "description": "Rejestr i konfigurator połączeń z zewnętrznymi API AI (OpenAI, Anthropic, Gemini, Ollama, Cloudflare, Hetzner). Zapewnia szyfrowane przechowywanie kluczy i bezpieczną rotację.",
+      "route_pattern": "/?view=connectors&tab={cards|table|add|edit}&item={id}&surface=manager",
+      "roles": [
+        "admin",
+        "team"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "platform.status-set",
+          "uri": "proc://clonerd.dev/cmd/platform/status/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#setStatus",
+          "desc": "Włączenie lub wyłączenie konektora API",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "platform.delete",
+          "uri": "proc://clonerd.dev/cmd/platform/delete/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#deleteRecord",
+          "desc": "Usunięcie zarejestrowanego połączenia",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/connectors",
+          "desc": "Wykaz konektorów przypisanych do zespołów"
+        },
+        {
+          "method": "POST",
+          "path": "/api/connectors",
+          "desc": "Zapis nowego bezpiecznego połączenia"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/connectors.js"
+      ]
+    },
+    "plans": {
+      "id": "plans",
+      "label": "Plany wykonania (Planfile)",
+      "surface": "manager",
+      "icon": "plan",
+      "entity": "plan",
+      "description": "Fundament bezpieczeństwa Clonerd (Plan-Approval Model). Każda zmiana stanu środowiska generuje plan audytowalny, który wymaga jawnego zatwierdzenia przed wykonaniem.",
+      "route_pattern": "/?view=plans&tab={cards|table|plan}&item={id}&surface=manager",
+      "roles": [
+        "admin",
+        "team",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "plan.review",
+          "uri": "proc://clonerd.dev/cmd/plan/review/v1",
+          "urn": "urn:clonerd:code:js:actions:collection#reviewPlan",
+          "desc": "Przejście do szczegółowego przeglądu diffa planu",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "planfile.load",
+          "uri": "proc://clonerd.dev/cmd/planfile/load/v1",
+          "urn": "urn:clonerd:code:js:actions:planfile#load",
+          "desc": "Wczytanie zadań do wykonania ze sprintu",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "planfile.import",
+          "uri": "proc://clonerd.dev/cmd/planfile/import/v1",
+          "urn": "urn:clonerd:code:js:actions:planfile#import",
+          "desc": "Konwersja ticketa na plan Clonerd do zatwierdzenia",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/plans",
+          "desc": "Lista przygotowanych i wykonanych planów"
+        },
+        {
+          "method": "POST",
+          "path": "/api/plans",
+          "desc": "Stworzenie nowego planu modyfikacji"
+        },
+        {
+          "method": "POST",
+          "path": "/api/plans/{id}/execute",
+          "desc": "Zatwierdzenie i uruchomienie procedury planu"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/plans.js"
+      ]
+    },
+    "audit": {
+      "id": "audit",
+      "label": "Audyt operacji",
+      "surface": "manager",
+      "icon": "activity",
+      "entity": "audit",
+      "description": "Niezmienny rejestr zdarzeń (Audit Log) zgodny ze standardem wellmanifest/logs. Rejestruje dokładny czas, tożsamość, rodzaj operacji i identyfikator zasobu.",
+      "route_pattern": "/?view=audit&surface=manager",
+      "roles": [
+        "admin",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "collection.detail",
+          "uri": "proc://clonerd.dev/cmd/collection/detail/v1",
+          "urn": "urn:clonerd:code:js:actions:collection#showDetail",
+          "desc": "Wgląd w szczegółowe metadane zdarzenia audytowego",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/audit",
+          "desc": "Kolejka chronologiczna zdarzeń audytowych"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/audit.js"
+      ]
+    },
+    "billing": {
+      "id": "billing",
+      "label": "Płatności i Rozliczenia",
+      "surface": "billing",
+      "icon": "plan",
+      "entity": null,
+      "description": "Podsumowanie planu subskrypcyjnego, miesięcznego zużycia transferu i tokenów, estymacji kosztów oraz statusu metod płatności.",
+      "route_pattern": "/?view=billing&surface=billing",
+      "roles": [
+        "admin",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "view.open",
+          "uri": "proc://clonerd.dev/cmd/view/open/v1",
+          "urn": "urn:clonerd:code:js:actions:navigation#openView",
+          "desc": "Przejście do modułów zamówień, faktur lub kart",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/billing/summary",
+          "desc": "Zestawienie salda i rozliczeń"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/billing.js"
+      ]
+    },
+    "orders": {
+      "id": "orders",
+      "label": "Zamówienia",
+      "surface": "billing",
+      "icon": "plan",
+      "entity": "order",
+      "description": "Historia i status zamówień doładowań konta, licencji oraz pakietów godzin maszynowych GPU.",
+      "route_pattern": "/?view=orders&surface=billing",
+      "roles": [
+        "admin",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "platform.open",
+          "uri": "proc://clonerd.dev/cmd/platform/open/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#openOrder",
+          "desc": "Podgląd szczegółów pozycji zamówienia",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/orders",
+          "desc": "Lista zamówień w systemie"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/orders.js"
+      ]
+    },
+    "invoices": {
+      "id": "invoices",
+      "label": "Faktury",
+      "surface": "billing",
+      "icon": "check",
+      "entity": "invoice",
+      "description": "Rejestr faktur VAT wystawianych automatycznie za pośrednictwem wFirma i zgłaszanych do Krajowego Systemu e-Faktur (KSeF).",
+      "route_pattern": "/?view=invoices&surface=billing",
+      "roles": [
+        "admin",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "platform.status-set",
+          "uri": "proc://clonerd.dev/cmd/platform/status/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#setStatus",
+          "desc": "Aktualizacja statusu księgowego faktury",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/invoices",
+          "desc": "Zestawienie dokumentów księgowych"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/invoices.js"
+      ]
+    },
+    "payments": {
+      "id": "payments",
+      "label": "Konfiguracja Płatności",
+      "surface": "billing",
+      "icon": "bolt",
+      "entity": "payment_config",
+      "description": "Bezpieczne zarządzanie instrumentami płatniczymi (karty z autoryzacją 3D Secure, polecenia zapłaty, metody zapasowe).",
+      "route_pattern": "/?view=payments&surface=billing",
+      "roles": [
+        "admin",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "platform.delete",
+          "uri": "proc://clonerd.dev/cmd/platform/delete/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#deletePayment",
+          "desc": "Usunięcie zarejestrowanej karty",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/payments",
+          "desc": "Wykaz podłączonych metod płatności"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/payments.js"
+      ]
+    },
+    "billing_address": {
+      "id": "billing_address",
+      "label": "Adres rozliczeniowy",
+      "surface": "billing",
+      "icon": "grid",
+      "entity": "billing_address",
+      "description": "Dane firmy, NIP, adres rejestrowy i e-mail księgowy wykorzystywane do generowania faktur w KSeF.",
+      "route_pattern": "/?view=billing_address&surface=billing",
+      "roles": [
+        "admin",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "platform.edit",
+          "uri": "proc://clonerd.dev/cmd/platform/edit/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#editAddress",
+          "desc": "Edycja danych bilingowych podmiotu",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/billing-address",
+          "desc": "Pobranie aktualnego adresu rozliczeniowego"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/billing_address.js"
+      ]
+    },
+    "sync": {
+      "id": "sync",
+      "label": "Synchronizacja",
+      "surface": "config",
+      "icon": "sync",
+      "entity": null,
+      "description": "Status dwukierunkowej replikacji danych pomiędzy pamięcią przeglądarki, lokalnym demonem a rejestrem chmurowym z obsługą pracy offline.",
+      "route_pattern": "/?view=sync&surface=config",
+      "roles": [
+        "admin"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "sync.push",
+          "uri": "proc://clonerd.dev/cmd/sync/push/v1",
+          "urn": "urn:clonerd:code:js:actions:sync#pushChanges",
+          "desc": "Wymuszenie wysyłki lokalnych zmian do chmury",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "sync.resolve",
+          "uri": "proc://clonerd.dev/cmd/sync/resolve/v1",
+          "urn": "urn:clonerd:code:js:actions:sync#resolveConflict",
+          "desc": "Wybór wersji rozstrzygnięcia konfliktu (Local vs Remote)",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/sync/status",
+          "desc": "Liczba oczekujących zdarzeń i konfliktów"
+        },
+        {
+          "method": "POST",
+          "path": "/api/sync/push",
+          "desc": "Przesłanie partii zmian (SyncChange)"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/sync.js"
+      ]
+    },
+    "settings": {
+      "id": "settings",
+      "label": "Ustawienia",
+      "surface": "config",
+      "icon": "settings",
+      "entity": null,
+      "description": "Dostosowanie motywu (Dark, Light, Warm), układu (Desktop, Mobile, Chat), zarządzanie poświadczeniami logowania, zmiana hasła oraz status integracji runtime LLM Account Hub.",
+      "route_pattern": "/?view=settings&surface=config",
+      "roles": [
+        "admin",
+        "team",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "theme.set",
+          "uri": "proc://clonerd.dev/cmd/ui/theme/v1",
+          "urn": "urn:clonerd:code:js:actions:navigation#setTheme",
+          "desc": "Natychmiastowa zmiana palety barw interfejsu",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "layout.set",
+          "uri": "proc://clonerd.dev/cmd/ui/layout/v1",
+          "urn": "urn:clonerd:code:js:actions:navigation#setLayout",
+          "desc": "Wybór sposobu organizacji ekranu (desktop / onepage)",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "preferences.save",
+          "uri": "proc://clonerd.dev/cmd/preferences/save/v1",
+          "urn": "urn:clonerd:code:js:actions:settings#savePrefs",
+          "desc": "Trwały zapis preferencji na koncie użytkownika",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "auth.profile",
+          "uri": "proc://clonerd.dev/cmd/auth/profile/v1",
+          "urn": "urn:clonerd:code:js:actions:auth#updateProfile",
+          "desc": "Zmiana wyświetlanej nazwy konta",
+          "form": null,
+          "params": []
+        },
+        {
+          "action": "auth.password",
+          "uri": "proc://clonerd.dev/cmd/auth/password/v1",
+          "urn": "urn:clonerd:code:js:actions:auth#changePassword",
+          "desc": "Bezpieczna aktualizacja hasła do konta",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "POST",
+          "path": "/api/auth/profile",
+          "desc": "Aktualizacja nazwy konta"
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/password",
+          "desc": "Zmiana hasła użytkownika"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/settings.js"
+      ]
+    },
+    "diagnostics": {
+      "id": "diagnostics",
+      "label": "Ślad i odtwarzanie",
+      "surface": "config",
+      "icon": "terminal",
+      "entity": null,
+      "description": "Narzędzie inspekcji DSL, podglądu śladu wykonania (Trace Events) oraz deterministycznego odtwarzania sesji (Replay) klatka po klatce.",
+      "route_pattern": "/?view=diagnostics&surface=config",
+      "roles": [
+        "admin"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "replay",
+          "uri": "proc://clonerd.dev/cmd/replay/start/v1",
+          "urn": "urn:clonerd:code:js:actions:diagnostics#startReplay",
+          "desc": "Załadowanie i odtworzenie śladu DSL w piaskownicy",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/diagnostics/trace",
+          "desc": "Pobranie bieżącego śladu telemetrycznego"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/diagnostics.js"
+      ]
+    },
+    "registry": {
+      "id": "registry",
+      "label": "Rejestr widoków",
+      "surface": "config",
+      "icon": "grid",
+      "entity": null,
+      "description": "Katalog schematów interfejsu użytkownika, encji katalogowych oraz odwzorowań procesów URI `proc://` na procedury systemowe.",
+      "route_pattern": "/?view=registry&surface=config",
+      "roles": [
+        "admin"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "uri.open",
+          "uri": "proc://clonerd.dev/cmd/uri/open/v1",
+          "urn": "urn:clonerd:code:js:actions:navigation#openURI",
+          "desc": "Rozwiązanie i uruchomienie widoku po kanonicznym URI",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/config",
+          "desc": "Konfiguracja ról i wersji platformy"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/registry.js"
+      ]
+    },
+    "downloads": {
+      "id": "downloads",
+      "label": "Pobierz aplikację",
+      "surface": "config",
+      "icon": "download",
+      "entity": null,
+      "description": "Dostęp do oficjalnych paczek binarnych Clonerd CLI i Desktop dla systemów Linux (deb/rpm/sh), macOS (dmg/brew) oraz Windows (msi/winget).",
+      "route_pattern": "/?view=downloads&surface=config",
+      "roles": [
+        "admin",
+        "team",
+        "billing"
+      ],
+      "cqrs_commands": [
+        {
+          "action": "pwa.install",
+          "uri": "proc://clonerd.dev/cmd/pwa/install/v1",
+          "urn": "urn:clonerd:code:js:actions:platform#installPwa",
+          "desc": "Monit instalacji aplikacji progresywnej (PWA) w systemie",
+          "form": null,
+          "params": []
+        }
+      ],
+      "api_endpoints": [
+        {
+          "method": "GET",
+          "path": "https://get.clonerd.com",
+          "desc": "Zewnętrzne repozytorium wydań i sum SHA256"
+        }
+      ],
+      "lifecycle_states": [],
+      "transitions": [],
+      "ui_actions": [],
+      "sources": [
+        "web/main.js",
+        "web/views/downloads.js"
+      ]
+    }
+  }
+}

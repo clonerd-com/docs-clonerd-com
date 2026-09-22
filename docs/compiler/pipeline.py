@@ -1,0 +1,118 @@
+"""
+Pipeline orchestrator for documentation compiler:
+Stage 1 (code2dsl / data2dsl): Logic extraction into Semcod View-Logic DSL.
+Stage 2 (autogrammar): Schema & AST validation.
+Stage 3 (dsl2md): Human-readable Markdown & Mermaid diagram synthesis.
+Stage 4 (md2html): Optional static HTML rendering.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .autogrammar import canonical_json, validate_view_logic_dsl
+from .code2dsl import extract_view_logic_dsl
+from .dsl2md import compile_dsl_to_markdown
+from .md2html import compile_dsl_to_html
+
+
+def run_pipeline(
+    repo_root: Path,
+    check_mode: bool = False,
+    update_public: bool = False,
+    dsl_output_rel: str = "docs/dsl/view-logic.dsl.json"
+) -> int:
+    print("=== [DOC-COMPILER] Starting Multi-Stage Compilation Pipeline ===")
+    
+    # Stage 1: code2dsl / data2dsl extraction
+    print("-> [Stage 1: code2dsl] Extracting system logic into Semcod View-Logic DSL AST...")
+    dsl_doc = extract_view_logic_dsl(repo_root)
+    print(f"   Extracted {len(dsl_doc.surfaces)} surfaces, {len(dsl_doc.views)} views.")
+    print(f"   Sources digest: {dsl_doc.sources_digest[:12]}... | DSL digest: {dsl_doc.dsl_digest[:12]}...")
+
+    # Stage 2: autogrammar validation
+    print("-> [Stage 2: autogrammar] Validating AST against Semcod Grammar Rules...")
+    validation_errors = validate_view_logic_dsl(dsl_doc)
+    if validation_errors:
+        print("[ERROR] AutoGrammar validation failed:", file=sys.stderr)
+        for err in validation_errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+    print("   AutoGrammar check passed: 0 errors.")
+
+    changes_needed = 0
+
+    # Write / Check DSL artifact
+    dsl_file = repo_root / dsl_output_rel
+    dsl_file.parent.mkdir(parents=True, exist_ok=True)
+    dsl_json_str = json.dumps(dsl_doc.to_dict(), indent=2, ensure_ascii=False) + "\n"
+
+    if check_mode:
+        if not dsl_file.exists() or dsl_file.read_text(encoding="utf-8") != dsl_json_str:
+            changes_needed += 1
+            print(f"   [CHECK FAIL] DSL out of date: {dsl_file}")
+        else:
+            print(f"   [CHECK OK] DSL up to date: {dsl_file}")
+    else:
+        dsl_file.write_text(dsl_json_str, encoding="utf-8")
+        print(f"   Saved canonical DSL artifact: {dsl_file}")
+
+    # Stage 3: dsl2md translation
+    print("-> [Stage 3: dsl2md] Translating DSL AST to human-readable Markdown with Mermaid diagrams...")
+    md_outputs = compile_dsl_to_markdown(dsl_doc)
+    docs_dir = repo_root / "docs"
+
+    for rel_path, content in md_outputs.items():
+        target_file = docs_dir / rel_path
+        target_file.parent.mkdir(parents=True, exist_ok=True)
+        if check_mode:
+            if not target_file.exists() or target_file.read_text(encoding="utf-8") != content:
+                changes_needed += 1
+                print(f"   [CHECK FAIL] Markdown out of date: {target_file}")
+        else:
+            target_file.write_text(content, encoding="utf-8")
+    print(f"   Processed {len(md_outputs)} Markdown documents.")
+
+    # Stage 4: md2html compilation (optional/flagged)
+    if update_public:
+        print("-> [Stage 4: md2html] Rendering static HTML pages into public directory...")
+        html_outputs = compile_dsl_to_html(dsl_doc)
+        public_dir = repo_root / "public"
+        for rel_path, content in html_outputs.items():
+            target_file = public_dir / rel_path
+            target_file.parent.mkdir(parents=True, exist_ok=True)
+            if check_mode:
+                if not target_file.exists() or target_file.read_text(encoding="utf-8") != content:
+                    changes_needed += 1
+                    print(f"   [CHECK FAIL] HTML out of date: {target_file}")
+            else:
+                target_file.write_text(content, encoding="utf-8")
+        print(f"   Compiled {len(html_outputs)} HTML pages.")
+    else:
+        print("-> [Stage 4: md2html] Skipped HTML output (use --update-public to enable).")
+
+    if check_mode:
+        if changes_needed > 0:
+            print(f"[CHECK SUMMARY] Documentation drift detected: {changes_needed} files differ.")
+            return 1
+        print("[CHECK SUMMARY] Zero drift detected. All documentation artifacts are strictly in sync!")
+    else:
+        print("=== [DOC-COMPILER] Compilation completed successfully! ===")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Clonerd View-Logic Documentation Compiler")
+    parser.add_argument("--check", action="store_true", help="Dry-run check for documentation drift")
+    parser.add_argument("--update-public", action="store_true", help="Also compile and write public HTML pages")
+    parser.add_argument("--root", type=str, default=None, help="Repository root directory")
+    args = parser.parse_args()
+
+    repo_root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent.parent
+    return run_pipeline(repo_root=repo_root, check_mode=args.check, update_public=args.update_public)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
