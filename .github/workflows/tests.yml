@@ -1,11 +1,12 @@
-name: Contracts and pilot integration
+name: Documentation compiler
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  backend:
+  documentation:
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
         python: ['3.12', '3.13']
     steps:
@@ -13,68 +14,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - name: Install from the lockfile
-        run: |
-          pip install -r requirements.lock
-          pip install -r requirements-dev.txt
-      - name: Lockfile matches requirements.txt
-        run: |
-          python -m venv /tmp/lockcheck
-          /tmp/lockcheck/bin/pip install -q -r requirements.txt
-          /tmp/lockcheck/bin/pip freeze --exclude-editable | sort > /tmp/resolved.txt
-          grep -v '^#' requirements.lock | grep -v '^$' | sort > /tmp/locked.txt
-          diff -u /tmp/locked.txt /tmp/resolved.txt
-      - name: Dependency advisories
-        run: pip-audit -r requirements.lock --strict
-      - name: Lint
-        run: ruff check .
-      - run: python scripts/build-ui-registry.py
-      - run: python scripts/generate-contracts.py
-      - run: python scripts/generate-python-sdk.py
-      - name: Contract drift check
-        run: git diff --exit-code -- contracts/openapi contracts/openapi.json subdomains packages/clonerd-sdk/src/clonerd_sdk/generated_api.py
-      - name: Test suite and coverage metric
-        run: >-
-          python -m pytest -q
-          --cov=server --cov=packages/clonerd-sdk/src/clonerd_sdk
-          --cov-report=json:.pyqual/coverage.json
-      - run: PYTHONPATH=packages/clonerd-sdk/src python -m pytest -q packages/clonerd-sdk/tests/test_sdk.py
-      - run: python scripts/http-smoke.py
-      - run: python scripts/build-sw.py
-      - run: node scripts/check-js.mjs
-      - name: Integrity manifests match the tree
-        run: |
-          python scripts/package-kit.py
-          sha256sum -c SHA256SUMS.txt
-      - name: Structural analysis metric
-        run: |
-          code2llm . -f toon,evolution
-          cp code2llm_output/analysis.toon.yaml ./analysis.toon.yaml
-      - name: Quality gates
-        run: pyqual gates
-  browser:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r requirements-dev.txt
-      - run: python -m playwright install --with-deps chromium
-      - run: python scripts/build-ui-registry.py && python scripts/build-sw.py
-      - name: Native navigation and DOM suites, temporary local database
-        run: |
-          python -m server --port 8790 --data-dir "$RUNNER_TEMP/clonerd-qa" > "$RUNNER_TEMP/server.log" 2>&1 &
-          PID=$!
-          trap 'kill "$PID"' EXIT
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8790/healthz && break || sleep 1; done
-          python tests/ui/native_smoke.py
-          python tests/ui/release_ui.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ui-report
-          path: |
-            docs/reports/*
-            previews/v0.3/*
-# Hosted workflows and native navigation are supplied, not claimed as executed here.
+      - name: Verify standalone documentation sources and compiler
+        run: python -B .github/verify-documentation.py

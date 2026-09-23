@@ -127,6 +127,7 @@
           "Cargo.lock",
           "pom.xml",
           "docs/**",
+          "public/**",
           "operations/**",
           "events/**",
           "error/**",
