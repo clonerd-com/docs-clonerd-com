@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Clonerd Documentation</title>
+  <link rel="icon" href="nerd-mark.png">
+  <script src="clonerd-nav.js" defer></script>
   <style>
     :root {
       --bg: #0d1117;
@@ -26,7 +28,14 @@
       color: var(--text);
       line-height: 1.6;
       display: flex;
+      flex-direction: column;
       min-height: 100vh;
+      margin: 0;
+    }
+    .docs-layout {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 60px);
     }
     aside.sidebar {
       width: 280px;
@@ -37,8 +46,8 @@
       flex-direction: column;
       gap: 20px;
       position: sticky;
-      top: 0;
-      height: 100vh;
+      top: 60px;
+      height: calc(100vh - 60px);
       overflow-y: auto;
     }
     .brand {
@@ -206,6 +215,15 @@
   </style>
 </head>
 <body>
+  <clonerd-nav current="docs" mark="nerd-mark.png">
+    <noscript>
+      <header style="max-width:1240px;margin:auto;padding:16px 32px;display:flex;justify-content:space-between;border-bottom:1px solid #263638;">
+        <a class="brand" href="./" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#edf3f1;"><img src="nerd-mark.png" alt="" style="width:36px;"><strong style="font-size:26px;">clonerd<span style="color:#14e6a4;">.</span></strong><small style="font:11px monospace;letter-spacing:2px;color:#14e6a4;border-left:1px solid #263638;padding-left:14px;margin-left:6px;">DOCS</small></a>
+        <nav style="display:flex;gap:20px;font-size:14px;"><a href="https://user.clonerd.com" style="color:#a1b7b8;text-decoration:none;">Konto</a><a href="https://app.clonerd.com" style="color:#a1b7b8;text-decoration:none;">Otwórz PWA ↗</a><a href="https://get.clonerd.com" style="color:#a1b7b8;text-decoration:none;">Pobierz</a></nav>
+      </header>
+    </noscript>
+  </clonerd-nav>
+  <div class="docs-layout">
   <aside class="sidebar">
     <a href="/" class="brand">
       <span>Clonerd Docs</span>
@@ -295,6 +313,7 @@
       </tbody>
     </table>
   </main>
+  </div>
 
   <script>
     const search = document.getElementById('docSearch');
