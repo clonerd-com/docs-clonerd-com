@@ -12,7 +12,10 @@
     "project/ticket-006/**",
     "TODO.md",
     "project/TICKETS.md",
-    ".governance/manifest.json"
+    ".governance/manifest.json",
+    ".github/workflows/tests.yml",
+    ".github/workflows/desktop-build.yml",
+    ".github/verify-documentation.py"
   ],
   "forbiddenPaths": [
     "project/ticket-*/user-*.md"
