@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktywacja i parowanie urządzeń (Device Activation) — Clonerd Docs</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({startOnLoad: true, theme: 'dark'});</script>
+  <script src="/clonerd-nav.js" defer></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --sidebar-bg: #161b22;
+      --card-bg: #21262d;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --code-bg: #161b22;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .docs-layout {
+      display: flex;
+      flex: 1;
+    }
+    aside.sidebar {
+      width: 280px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-bright);
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .brand-badge {
+      font-size: 0.75rem;
+      background: #1f6feb22;
+      color: var(--accent);
+      border: 1px solid #1f6feb66;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    nav.nav-section { display: flex; flex-direction: column; gap: 6px; }
+    .nav-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+    .nav-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--card-bg);
+      color: var(--accent-hover);
+    }
+    .nav-link.active {
+      font-weight: 600;
+      border-left: 3px solid var(--accent);
+    }
+    main.content {
+      flex: 1;
+      padding: 40px 48px;
+      max-width: 960px;
+    }
+    h1 {
+      font-size: 2rem;
+      color: var(--text-bright);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 1.4rem;
+      color: var(--text-bright);
+      margin-top: 32px;
+      margin-bottom: 12px;
+    }
+    h3 {
+      font-size: 1.1rem;
+      color: var(--text-bright);
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+    p { margin-bottom: 16px; }
+    ul, ol { margin-left: 24px; margin-bottom: 16px; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+    pre code { background: none; padding: 0; border: none; }
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--card-bg);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+    }
+    .diagram-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    th {
+      background: var(--card-bg);
+      color: var(--text-bright);
+    }
+  </style>
+</head>
+<body>
+  <clonerd-nav current="docs" mark="/nerd-mark.png">
+    <noscript>
+      <header style="max-width:1240px;margin:auto;padding:16px 32px;display:flex;justify-content:space-between;border-bottom:1px solid #263638;">
+        <a class="brand" href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#edf3f1;"><img src="/nerd-mark.png" alt="" style="width:36px;"><strong style="font-size:26px;">clonerd<span style="color:#14e6a4;">.</span></strong><small style="font:11px monospace;letter-spacing:2px;color:#14e6a4;border-left:1px solid #263638;padding-left:14px;margin-left:6px;">DOCS</small></a>
+        <nav style="display:flex;gap:20px;font-size:14px;"><a href="https://user.clonerd.com.local" style="color:#a1b7b8;text-decoration:none;">Konto</a><a href="https://app.clonerd.com.local" style="color:#a1b7b8;text-decoration:none;">Otwórz PWA ↗</a><a href="https://get.clonerd.com.local" style="color:#a1b7b8;text-decoration:none;">Pobierz</a></nav>
+      </header>
+    </noscript>
+  </clonerd-nav>
+
+  <div class="docs-layout">
+  <aside class="sidebar">
+    <a href="/" class="brand">
+      <span>Clonerd Docs</span>
+      <span class="brand-badge">v0.1</span>
+    </a>
+    <nav class="nav-section">
+      <div class="nav-title">Interfejs &amp; Nawigacja</div>
+      <a href="/views" class="nav-link" style="color:var(--accent);font-weight:600;">Katalog Widoków &amp; Diagramy &rarr;</a>
+
+      <div class="nav-title">Guides &amp; Security</div>
+      <a href="/admin-invite-code" class="nav-link">Administrator Invite Code</a>
+      <a href="/demo-mode" class="nav-link">Demo Mode &amp; Database</a>
+      <a href="/device-activation" class="nav-link active">Device Activation &amp; Pairing</a>
+      <a href="/domain-routing" class="nav-link">URL &amp; Domain Routing</a>
+      
+      <div class="nav-title">Diagnostics &amp; Errors</div>
+      <a href="/errors/ERR_INVITE_CODE_INVALID" class="nav-link">ERR_INVITE_CODE_INVALID</a>
+      <a href="/errors/ERR_DEMO_DB_RESET_FAILED" class="nav-link">ERR_DEMO_DB_RESET_FAILED</a>
+      <a href="/errors/ERR_AUTH_UNAUTHORIZED" class="nav-link">ERR_AUTH_UNAUTHORIZED</a>
+      
+      <div class="nav-title">Ecosystem Links</div>
+      <a href="https://app.clonerd.com.local" class="nav-link" target="_blank">App Shell &rarr;</a>
+      <a href="https://user.clonerd.com.local" class="nav-link" target="_blank">User Identity &rarr;</a>
+      <a href="https://status.clonerd.com.local" class="nav-link" target="_blank">Status Dashboard &rarr;</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <h1>Aktywacja i parowanie urządzeń (Device Activation &amp; Pairing)</h1>
+    
+    <div class="callout">
+      <strong>Zasada działania:</strong> Aktywacja urządzeń w Clonerd pozwala na bezpieczne podłączenie lokalnych stacji roboczych, laptopów i serwerów do konta chmurowego lub centralnej tożsamości bez konieczności przesyłania haseł głównych ani kluczy prywatnych przez sieć. Całość opiera się na 8-znakowym kodzie parowania (np. <code>ABCD-EFGH</code>) i asymetrycznym podpisie kryptograficznym.
+    </div>
+
+    <h2>Architektura przepływu parowania (Pairing Flow)</h2>
+    <p>Proces aktywacji urządzenia przebiega zgodnie z poniższym diagramem sekwencyjnym:</p>
+
+    <div class="diagram-box">
+      <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant Local as Urządzenie lokalne (app.clonerd.local)
+    participant User as Przeglądarka / Konto (app.clonerd.com)
+    participant Central as Central Identity (user.clonerd.com)
+
+    Local->>Local: Wygenerowanie pary kluczy i kodu (np. ABCD-EFGH)
+    Local->>Local: Rejestracja oczekującego grantu parowania
+    User->>Local: Odczytanie kodu z ekranu/konsoli instalacji
+    User->>Central: Wprowadzenie kodu w "Aktywuj / Dodaj urządzenie"
+    Central->>User: Prezentacja metadanych urządzenia (nazwa, platforma, fingerprint)
+    User->>Central: Świadoma zgoda ("To moje urządzenie") i zatwierdzenie
+    Central->>Local: Przekazanie tokenu autoryzacyjnego i aktywacja
+    Local->>Local: Odblokowanie funkcji i włączenie szyfrowanej synchronizacji
+      </div>
+    </div>
+
+    <h2>Kroki aktywacji nowego urządzenia</h2>
+    <ol>
+      <li>
+        <strong>Wygenerowanie kodu na maszynie docelowej:</strong>
+        <p>Po zainstalowaniu i uruchomieniu aplikacji Clonerd na nowej maszynie (laptop, stacja robocza, serwer), system w trybie lokalnym generuje unikalny kod w formacie <code>[A-Z0-9]{4}-[A-Z0-9]{4}</code> (np. <code>K7M2-9P4X</code>) z ograniczonym czasem ważności (15 minut).</p>
+      </li>
+      <li>
+        <strong>Wprowadzenie kodu w panelu zarządzania:</strong>
+        <p>W aplikacji webowej na koncie użytkownika (w widoku <strong>CONFIG &rarr; Urządzenia</strong>) wybierz formularz <code>Aktywuj / Dodaj urządzenie</code> i przepisz kod.</p>
+        <pre><code>GET /api/identity/grants/K7M2-9P4X</code></pre>
+      </li>
+      <li>
+        <strong>Weryfikacja tożsamości i odcisk klucza (Fingerprint):</strong>
+        <p>Aplikacja wyświetli podsumowanie odnalezionego urządzenia:</p>
+        <ul>
+          <li><strong>Nazwa urządzenia:</strong> np. <code>workstation-dev-ubuntu</code></li>
+          <li><strong>System operacyjny / Platforma:</strong> <code>linux</code>, <code>macos</code> lub <code>windows</code></li>
+          <li><strong>Odcisk kryptograficzny (Fingerprint):</strong> Skrót SHA-256 klucza publicznego maszyny.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Zatwierdzenie z klauzulą bezpieczeństwa:</strong>
+        <p>Użytkownik musi jawnie zaznaczyć oświadczenie:</p>
+        <div class="callout" style="border-left-color:#f0883e;">
+          <em>"To moje urządzenie. Kod i nazwa są zgodne z aplikacją."</em><br>
+          <strong>Ostrzeżenie:</strong> Nigdy nie zatwierdzaj kodów parowania przesłanych przez osoby trzecie, przez komunikatory ani z niezaufanych źródeł!
+        </div>
+      </li>
+    </ol>
+
+    <h2>Skanowanie urządzenia (Device Scan)</h2>
+    <p>Po aktywowaniu urządzenia możliwe jest uruchomienie automatycznego skanowania zasobów lokalnych przyciskiem <code>Skanuj to urządzenie (MCP, LLM, konta) ↑</code>:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Obszar skanowania</th>
+          <th>Wykrywane elementy</th>
+          <th>Zastosowanie w Digital Twins</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Serwery MCP</strong></td>
+          <td>Model Context Protocol (pliki konfiguracyjne Claude Desktop, Cursor, systemowe daemony)</td>
+          <td>Automatyczne udostępnienie narzędzi MCP dla lokalnych asystentów AI.</td>
+        </tr>
+        <tr>
+          <td><strong>Lokalne silniki LLM</strong></td>
+          <td>Ollama (<code>http://localhost:11434</code>), vLLM, LiteLLM, llama.cpp</td>
+          <td>Wykrycie pobranych modeli (np. Llama 3, Qwen, Mistral) i gotowości do pracy offline.</td>
+        </tr>
+        <tr>
+          <td><strong>Konta i sesje narzędzi AI</strong></td>
+          <td>Zarejestrowane tożsamości narzędzi CLI i środowisk deweloperskich</td>
+          <td>Weryfikacja uprawnień bez ujawniania sekretów ani kluczy prywatnych.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Odwoływanie dostępu (Revocation)</h2>
+    <p>W przypadku utraty urządzenia, wymiany sprzętu lub zakończenia projektu, dostęp można natychmiast odwołać:</p>
+    <ul>
+      <li>W widoku <a href="/views/devices">Urządzenia (Devices)</a> kliknij przycisk <strong>Odwołaj dostęp</strong> przy wybranej maszynie.</li>
+      <li>Wysłane zostanie żądanie <code>POST /identity/devices/{device_id}/revoke</code>.</li>
+      <li>Wszystkie tokeny sesyjne przypisane do danego urządzenia zostają bezpowrotnie unieważnione, a synchronizacja metadanych zostaje natychmiast zablokowana.</li>
+    </ul>
+
+    <h2>Powiązane runbooki i dokumentacja</h2>
+    <ul>
+      <li><a href="/views/devices">Katalog widoków: Urządzenia (<code>/views/devices</code>)</a></li>
+      <li><a href="/errors/ERR_AUTH_UNAUTHORIZED">Błąd autoryzacji: <code>ERR_AUTH_UNAUTHORIZED</code></a></li>
+      <li><a href="/domain-routing">Architektura domen i izolacja URL (<code>/domain-routing</code>)</a></li>
+    </ul>
+  </main>
+  </div>
+</body>
+</html>
