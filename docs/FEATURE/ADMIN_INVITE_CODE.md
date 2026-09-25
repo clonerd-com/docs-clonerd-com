@@ -1,45 +1,67 @@
-# Administrator Invite Code (Kod zaproszenia od administratora)
+---
+{
+  "schema": "wellmanifest.docs/document/v2",
+  "id": "admin_invite_code_feature",
+  "kind": "feature",
+  "version": 1,
+  "title": "Kod Zaproszenia od Administratora (CLONERD_INVITE_CODE)",
+  "status": "accepted",
+  "owner": "clonerd-com/docs-clonerd-com",
+  "scope": "repository",
+  "updated": "2026-09-25",
+  "source_revision": "eb8b52b5f3d80c2581870c307f30ad0751c49bc4",
+  "priority": "P2",
+  "evidence": ["src/auth.py", "tests/test_auth.py"]
+}
+---
 
-## Overview & Purpose
+# Kod Zaproszenia od Administratora (CLONERD_INVITE_CODE)
 
-In Clonerd, user registration on multi-tenant / cloud instances requires a valid **Administrator Invite Code** (`CLONERD_INVITE_CODE`).
+<!-- docs:section summary -->
+## Cel i rezultat
 
-This mechanism addresses key security and tenant isolation objectives:
-1. **Preventing Open Public Registration**: Public deployment without invite codes allows arbitrary anonymous users to create tenants, consume expensive LLM tokens, or access shared network environments.
-2. **Access Control & Quota Management**: Operators distribute invite codes only to authorized team members or pre-approved pilot users.
-3. **Multi-Environment Differentiation**:
-   - In **Local / Dev** mode (`CLONERD_ROLE=local` or when running with `--dev`): the invite code validation is bypassed or pre-filled with the local default to ease developer experience.
-   - In **Cloud / Prod** mode (`CLONERD_ROLE=cloud`): the server strictly enforces `CLONERD_INVITE_CODE` matching. Requests without a valid invite code fail with `ERR_INVITE_CODE_INVALID` (HTTP 403 / 400).
+Wymóg podania ważnego Kodu Zaproszenia od Administratora (`CLONERD_INVITE_CODE`) podczas rejestracji nowych użytkowników na instancjach wielodostępnych i chmurowych. Mechanizm zabezpiecza środowisko przed masową, niekontrolowaną rejestracją, chroni budżety tokenów AI i pozwala operatorom na selektywne dopuszczanie użytkowników do platformy.
 
-## How It Works
+<!-- docs:section details -->
+## Zakres i rozwiązanie
 
-1. During registration on `https://app.clonerd.com` or `https://user.clonerd.com` (under the "Utwórz konto" tab), the user submits:
-   - Email address
-   - Password (and password confirmation)
-   - **Kod zaproszenia od administratora** (`invite_code`)
-2. The registration handler verifies the submitted code against the hashed secret configured in the environment.
-3. If the code matches, a new user account and personal tenant boundary are provisioned with initial resource quotas.
-4. If the code is invalid or missing, registration is rejected immediately, and an audit event is logged.
+### 1. Cele Bezpieczeństwa
 
-## Configuration for Administrators
+1. **Blokada Otwartej Rejestracji Publicznej**: Zapobieganie tworzeniu anonimowych kont nadużywających zasobów obliczeniowych i zewnętrznych providerów LLM.
+2. **Kontrola Dostępu i Alokacji Zasobów**: Kody wydawane są wyłącznie uprawnionym członkom zespołów lub użytkownikom pilotażowym.
+3. **Zróżnicowanie Środowisk**:
+   - **Lokalnie / Dev (`CLONERD_ROLE=local`)**: Walidacja kodu może być pomijana lub uzupełniana domyślnym kodem deweloperskim.
+   - **Produkcja (`CLONERD_ROLE=cloud`)**: Serwer ściśle wymusza zgodność `CLONERD_INVITE_CODE`. Próby rejestracji bez poprawnego kodu kończą się błędem `ERR_INVITE_CODE_INVALID` (HTTP 403).
 
-Operators configure the invite code in their deployment `.env` file or orchestrator secret manager:
+### 2. Przebieg Rejestracji
 
+1. Formularz rejestracji na `app.clonerd.com` i `user.clonerd.com` wymaga pól:
+   - Adres e-mail,
+   - Hasło,
+   - **Kod zaproszenia od administratora** (`invite_code`).
+2. Backend weryfikuje hash przesłanego kodu z wartością w zmiennej środowiskowej.
+3. Po pomyślnej weryfikacji tworzone jest konto użytkownika oraz domyślna granica tenanta.
+
+### 3. Konfiguracja dla Administratorów
+
+W pliku `.env` wdrożenia:
 ```bash
-# deployment/.env or docker-compose environment
-CLONERD_INVITE_CODE="YOUR_SECURE_ADMIN_INVITATION_CODE_HERE"
+CLONERD_INVITE_CODE="example-secure-admin-invitation-code"
 ```
 
-To rotate an invite code:
-1. Update `CLONERD_INVITE_CODE` in the `.env` file.
-2. Restart the application container:
-   ```bash
-   docker compose restart app
-   ```
-Existing users remain registered and authenticated; only new account creation will require the updated code.
+Rotacja kodu nie unieważnia istniejących kont — dotyczy wyłącznie nowych rejestracji.
 
-## Troubleshooting & Related Runbooks
+<!-- docs:section validation -->
+## Weryfikacja
 
-- If a user reports that their invite code is rejected, consult the runbook:
-  [`ERR_INVITE_CODE_INVALID`](../../errors/ERR_INVITE_CODE_INVALID.md).
-- To test registration locally without restrictions, ensure `CLONERD_ROLE=local` or verify local dev credentials.
+1. Próba rejestracji bez kodu:
+   - Oczekiwana odpowiedź HTTP 403 z kodem błędu `ERR_INVITE_CODE_INVALID`.
+2. Rejestracja z poprawnym kodem:
+   - Pomyślne utworzenie konta i sesji JWT.
+
+<!-- docs:section risks -->
+## Ryzyka i następny krok
+
+- **Ryzyko:** Przechwycenie kodu zaproszenia przez osoby nieuprawnione.
+- **Mitygacja:** Możliwość natychmiastowej rotacji kodu w `.env` i przeładowania konfiguracji bez restartu bazy.
+- **Następny krok:** Wdrożenie jednorazowych kodów zaproszeń przypisanych do konkretnego adresu e-mail.

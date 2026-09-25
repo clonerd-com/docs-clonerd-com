@@ -1,18 +1,73 @@
-# Clonerd Documentation Catalog
+---
+{
+  "schema": "wellmanifest.docs/document/v2",
+  "id": "central_docs_catalog_index",
+  "kind": "information",
+  "version": 1,
+  "title": "Centralny Katalog Dokumentacji Ekosystemu Clonerd (wellmanifest/docs v2)",
+  "status": "accepted",
+  "owner": "clonerd-com/docs-clonerd-com",
+  "scope": "repository",
+  "updated": "2026-09-25",
+  "source_revision": "eb8b52b5f3d80c2581870c307f30ad0751c49bc4",
+  "priority": "P1",
+  "evidence": ["docs/FEATURE/CLUSTER_FLEET_MANAGER.md", "docs/FEATURE/AUTONOMOUS_TICKET_MANAGEMENT.md"]
+}
+---
 
-Welcome to the central documentation and operational guide for Clonerd.
+# Centralny Katalog Dokumentacji Ekosystemu Clonerd
 
-## Canonical Documents
+<!-- docs:section summary -->
+## Cel i rezultat
 
-### Feature Specifications & Guides
-- [Administrator Invite Code (`CLONERD_INVITE_CODE`)](FEATURE/ADMIN_INVITE_CODE.md) — Explanation of registration access control, invitation codes, production security policies, and environment setup.
-- [Demo Mode & Isolated Database Auto-Reset](FEATURE/DEMO_MODE_DATABASE.md) — Architecture of the demo sandbox, SQLite database cloning, reset-on-entry mechanics, and isolation from live user accounts.
+Repozytorium `clonerd-com/docs-clonerd-com` stanowi centralny portal wiedzy, specyfikacji architektonicznych, instrukcji wdrożeniowych oraz katalogu funkcji dla całego ekosystemu Clonerd. Wszystkie dokumenty w niniejszym katalogu są zgodne ze standardem `wellmanifest/docs` (Compact Profile v2, DOCS-009).
 
-### Architecture & Network Map
-- [Domain & Service Routing (`*.clonerd.com` & `*.local`)](ARCHITECTURE/URL_AND_DOMAIN_ROUTING.md) — Comprehensive overview of all domain projections, ports, Caddy edge reverse proxy, and local LAN HTTPS setup.
+<!-- docs:section details -->
+## Zakres i rozwiązanie
 
-### Operational Error Runbooks (`wellmanifest/logs`)
-- [Error Catalog](../errors/README.md) — Indexed list of diagnostic error codes and operational remediation procedures.
-  - [`ERR_INVITE_CODE_INVALID`](../errors/ERR_INVITE_CODE_INVALID.md)
-  - [`ERR_DEMO_DB_RESET_FAILED`](../errors/ERR_DEMO_DB_RESET_FAILED.md)
-  - [`ERR_AUTH_UNAUTHORIZED`](../errors/ERR_AUTH_UNAUTHORIZED.md)
+### 1. Specyfikacje Funkcjonalne (`docs/FEATURE/`)
+
+- [Panel Zarządzania Flotą Klastrów i Selektywna Migracja Tenantów](FEATURE/CLUSTER_FLEET_MANAGER.md) (`CLUSTER_FLEET_MANAGER.md`):
+  Orkiestracja wieloregionalnych klastrów, selektywna bezprzestojowa migracja tenantów, bezpośrednia edycja IP w Cloudflare DNS, separacja domenowa (`*.local` vs `*.clonerd.com`), cykliczny harmonogram z 1-kliknięciowym rollbackiem oraz audyt CIS Linux Benchmark.
+- [Autonomiczny Nadzór i Triage Ticketów (Koru, Planfile i SubLLM)](FEATURE/AUTONOMOUS_TICKET_MANAGEMENT.md) (`AUTONOMOUS_TICKET_MANAGEMENT.md`):
+  Dwukierunkowa synchronizacja Planfile co 60 sekund, SubLLM Security Triage z ochroną przed prompt injection i atakami na powłokę, atomowa dekompozycja zadań, automatyczna komunikacja z użytkownikiem oraz pętla wykonawcza Koru runner (`koru --queue --loop`).
+- [Publiczny Kalendarz Dostępności (status.clonerd.com) i Wskaźniki DDoS](FEATURE/ANNUAL_UPTIME_CALENDAR.md) (`ANNUAL_UPTIME_CALENDAR.md`):
+  53-tygodniowy kalendarz roczny (365 dni) w stylu GitHub, wskaźniki incydentów (zielony 100%, pomarańczowy okna serwisowe, czerwony ataki DDoS), interaktywne dymki informacyjne oraz maszynowy punkt integracji JSON (`GET /status.json`).
+- [Bramka Uprawnień Administracyjnych i Paywall (Plan Teams)](FEATURE/ADMIN_ENTITLEMENTS_AND_PAYWALL.md) (`ADMIN_ENTITLEMENTS_AND_PAYWALL.md`):
+  Zasada „Founder is First Admin”, ochrona panelu `admin.clonerd.com`, kontrola subskrypcji Teams, specyfikacja reguł DSL oraz izolacja transakcji demo.
+- [Kod Zaproszenia od Administratora (CLONERD_INVITE_CODE)](FEATURE/ADMIN_INVITE_CODE.md) (`ADMIN_INVITE_CODE.md`):
+  Zabezpieczenie przed otwartą rejestracją, kontrola budżetów tokenów LLM, rotacja kodów oraz obsługa błędu `ERR_INVITE_CODE_INVALID`.
+- [Tryb Demonstracyjny i Automatyczny Reset Bazy Sandbox (demo.sqlite3)](FEATURE/DEMO_MODE_DATABASE.md) (`DEMO_MODE_DATABASE.md`):
+  Bezpieczne środowisko sandbox bez ryzyka kontaminacji danych produkcyjnych, automatyczny reset bazy przy każdym wejściu z czystego szablonu `demo-template.sqlite3`.
+- [Aktywacja i Parowanie Urządzeń (Device Activation & Pairing)](FEATURE/DEVICE_ACTIVATION.md) (`DEVICE_ACTIVATION.md`):
+  Bezpieczne parowanie lokalnych maszyn i demonów z centralną tożsamością Clonerd za pomocą 8-znakowych kodów grantu, skanowanie lokalnych serwerów MCP i modeli LLM.
+
+### 2. Architektura i Projekcje Sieciowe (`docs/ARCHITECTURE/`)
+
+- [Architektura Routingu Domenowego i Separacja Środowisk](ARCHITECTURE/URL_AND_DOMAIN_ROUTING.md) (`URL_AND_DOMAIN_ROUTING.md`):
+  Tabela podziału subdomen (`app`, `user`, `api`, `proxy`, `docs`, `status`, `admin`, `pay`), współdzielenie ciasteczek sesyjnych SSO oraz zasady izolacji domen lokalnych (`*.local`) od publicznych (`*.clonerd.com`).
+- [Architektura Kontroli Dostępu i Uprawnień Administracyjnych (DSL)](ARCHITECTURE/ACCESS_CONTROL_AND_ENTITLEMENTS.md) (`ACCESS_CONTROL_AND_ENTITLEMENTS.md`):
+  Maszyna stanów uprawnień, przepływ uwierzytelniania i płatności, polityka graniczna uprawnień agentów AI w integracjach zewnętrznych (GitHub / Jira guardrails).
+
+### 3. Operacyjne Księgi Błędów (`wellmanifest/logs`)
+
+- [Katalog Kodów Błędów Diagnostycznych](../errors/README.md) (`errors/README.md`):
+  Procedury naprawcze i kody diagnostyczne:
+  - `ERR_INVITE_CODE_INVALID`: Błędny lub brakujący kod zaproszenia od administratora.
+  - `ERR_DEMO_DB_RESET_FAILED`: Niepowodzenie resetu bazy sandbox demo.
+  - `ERR_AUTH_UNAUTHORIZED`: Brak uprawnień lub wygaśnięcie sesji tożsamości.
+
+<!-- docs:section validation -->
+## Weryfikacja
+
+Wszystkie dokumenty w niniejszym katalogu przeszły walidację syntaktyczną oraz formalną weryfikację profilu `wellmanifest.docs/document/v2`:
+```bash
+./project/governance-check.sh
+```
+
+<!-- docs:section risks -->
+## Ryzyka i następny krok
+
+- **Ryzyko:** Rozbieżność między dokumentacją a faktyczną implementacją w repozytoriach wykonawczych (`cluster`, `deployment`, `status-clonerd-com`).
+- **Mitygacja:** Zautomatyzowana synchronizacja i wzajemne odsyłacze pomiędzy repozytoriami z weryfikacją w CI/CD.
+- **Następny krok:** Włączenie automatycznego generowania schematów OpenAPI i DSL w pipeline dokumentacyjnym.

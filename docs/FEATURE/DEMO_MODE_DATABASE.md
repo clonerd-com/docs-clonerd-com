@@ -1,58 +1,63 @@
-# Demo Mode & Isolated Database Auto-Reset
+---
+{
+  "schema": "wellmanifest.docs/document/v2",
+  "id": "demo_mode_database_feature",
+  "kind": "feature",
+  "version": 1,
+  "title": "Tryb Demonstracyjny i Automatyczny Reset Bazy Sandbox (demo.sqlite3)",
+  "status": "accepted",
+  "owner": "clonerd-com/docs-clonerd-com",
+  "scope": "repository",
+  "updated": "2026-09-25",
+  "source_revision": "eb8b52b5f3d80c2581870c307f30ad0751c49bc4",
+  "priority": "P2",
+  "evidence": ["src/demo.py", "tests/test_demo.py"]
+}
+---
 
-## Overview & Purpose
+# Tryb Demonstracyjny i Automatyczny Reset Bazy Sandbox (demo.sqlite3)
 
-Clonerd provides a dedicated **Demo Mode** (`mode=demo`) designed to let prospective users, evaluators, and reviewers interact with fully populated systems (mock accounts, digital twins, AI providers, active workspaces) without impacting actual user data or requiring prior configuration.
+<!-- docs:section summary -->
+## Cel i rezultat
 
-Key guarantees of Demo Mode:
-1. **Zero Contamination**: All actions in demo mode are bound to an isolated demo database (`demo.sqlite3`). The primary user database (`clonerd.sqlite3` or production PostgreSQL) is never modified.
-2. **Deterministic Reset on Entry**: Every time the user switches into Demo Mode (via topbar selector `mode.set=demo` or URL query parameter `?mode=demo`), the system automatically resets the demo database to a pristine initial snapshot cloned from `demo-template.sqlite3`.
-3. **Exploratory Freedom**: Users can create, edit, or delete accounts, twins, and configurations during their demo session. When they switch back to `user` or `auto` mode, their real data is restored intact. If they later return to `demo` mode, a fresh demo dataset is generated.
+Wdrożenie dedykowanego trybu demonstracyjnego (`mode=demo`), pozwalającego ewaluatorom, recenzentom i nowym użytkownikom na swobodną interakcję z w pełni wypełnionym środowiskiem (przykładowe konta, cyfrowe bliźniaki, dostawcy AI, aktywne przestrzenie) bez ryzyka naruszenia rzeczywistych danych użytkowników produkcyjnych.
 
-## Technical Architecture
+<!-- docs:section details -->
+## Zakres i rozwiązanie
 
+### 1. Gwarancje Trybu Demo
+
+1. **Zero Kontaminacji**: Wszystkie operacje zapisu i odczytu w trybie demo są kierowane do odizolowanej bazy danych `demo.sqlite3`. Główna baza danych (`clonerd.sqlite3` lub produkcyjny PostgreSQL) pozostaje całkowicie nienaruszona.
+2. **Deterministyczny Reset przy Wejściu**: Każdorazowe przełączenie na tryb demo (przez selektor `mode.set=demo` lub parametr URL `?mode=demo`) automatycznie odtwarza bazę `demo.sqlite3` z czystego szablonu `demo-template.sqlite3`.
+3. **Swoboda Eksploracji**: Użytkownik może edytować, usuwać i tworzyć zasoby w sesji demo. Po powrocie do trybu `user` lub `auto`, jego prawdziwe konto pozostaje w nienaruszonym stanie.
+
+### 2. Architektura Przepływu
+
+```mermaid
+flowchart TD
+    Client["Klient UI (app / user)\nPrzełącznik trybów"]
+    Client -->|mode=demo| AppDemo["Aplikacja Clonerd (tryb demo)"]
+    Client -->|mode=user| AppProd["Aplikacja Clonerd (tryb user)"]
+    
+    AppDemo -->|Automatyczny klon przy wejściu| Sandbox[("demo.sqlite3 (Sandbox)")]
+    Template[("demo-template.sqlite3")] --> Sandbox
+    
+    AppProd --> LiveDB[("clonerd.sqlite3 / PostgreSQL")]
 ```
-                       ┌──────────────────────────────┐
-                       │   Client UI (app / user)     │
-                       │     Topbar Mode Selector     │
-                       └──────────────┬───────────────┘
-                                      │
-                         mode=demo    │    mode=user / auto
-                                      ▼
-                       ┌──────────────────────────────┐
-                       │      Clonerd App Server      │
-                       │       (Local / Cloud)        │
-                       └──────┬────────────────┬──────┘
-                              │                │
-             Clone on Entry   │                │ Normal Queries
-                              ▼                ▼
-     ┌──────────────────────────────────┐   ┌──────────────────────────────┐
-     │      demo-template.sqlite3       │   │  clonerd.sqlite3 / Postgres  │
-     │   (Pristine Reference Data)      │   │    (Live User Database)      │
-     └────────────────┬─────────────────┘   └──────────────────────────────┘
-                      │ copy
-                      ▼
-     ┌──────────────────────────────────┐
-     │          demo.sqlite3            │
-     │   (Active Demo DB - ephemeral)   │
-     └──────────────────────────────────┘
-```
 
-### Backend Reset Mechanism
+<!-- docs:section validation -->
+## Weryfikacja
 
-When a request arrives with `mode=demo`:
-1. If the previous mode was not `demo`, the server triggers `reset_demo_database()`.
-2. The server disconnects any active sqlite connection pools targeting `demo.sqlite3`.
-3. `demo.sqlite3` and associated WAL files (`demo.sqlite3-wal`, `demo.sqlite3-shm`) are safely unlinked and replaced with a fresh copy of `demo-template.sqlite3`.
-4. Subsequent operations within the session query and mutate `demo.sqlite3`.
+1. Test przełączenia na tryb demo i resetu:
+   ```bash
+   curl -s "http://127.0.0.1:8787/api/mode?set=demo" | jq .status
+   ```
+2. Potwierdzenie braku modyfikacji w bazie głównej:
+   - Weryfikacja niezmienności sumy SHA-256 pliku głównej bazy danych po operacjach zapisu w sesji demo.
 
-### UI Integration
+<!-- docs:section risks -->
+## Ryzyka i następny krok
 
-- Mode switching is handled via the mode selector in the topbar (`user`, `demo`, `auto`).
-- Redundant manual reset buttons are avoided; the transition to `demo` is self-resetting.
-- If an issue occurs during database cloning, the server emits error `ERR_DEMO_DB_RESET_FAILED`.
-
-## Troubleshooting & Related Runbooks
-
-- If demo database cloning fails (e.g. file lock or permission issue), consult:
-  [`ERR_DEMO_DB_RESET_FAILED`](../../errors/ERR_DEMO_DB_RESET_FAILED.md).
+- **Ryzyko:** Pozostawienie niezwolnionych blokad SQLite przy szybkim przełączaniu trybów.
+- **Mitygacja:** Użycie trybu WAL (Write-Ahead Logging) oraz krótkich limitów `busy_timeout`.
+- **Następny krok:** Automatyczne odświeżanie danych demonstracyjnych z zachowaniem spójności czasowej.
