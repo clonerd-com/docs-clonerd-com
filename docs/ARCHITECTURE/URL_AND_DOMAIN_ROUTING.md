@@ -1,39 +1,78 @@
-# URL & Domain Routing Architecture
+---
+{
+  "schema": "wellmanifest.docs/document/v2",
+  "id": "url_and_domain_routing_architecture",
+  "kind": "service",
+  "version": 1,
+  "title": "Architektura Routingu Domenowego i Separacja Środowisk",
+  "status": "accepted",
+  "owner": "clonerd-com/docs-clonerd-com",
+  "scope": "repository",
+  "updated": "2026-09-25",
+  "source_revision": "eb8b52b5f3d80c2581870c307f30ad0751c49bc4",
+  "priority": "P2",
+  "evidence": ["Caddyfile", "compose.yml"]
+}
+---
 
-## Domain Projections Overview
+# Architektura Routingu Domenowego i Separacja Środowisk
 
-Clonerd adopts a multi-domain modular projection model. Rather than serving all capabilities from a monolithic frontend, each functional boundary has a distinct host name and domain project:
+<!-- docs:section summary -->
+## Cel i rezultat
 
-| Domain | Local Development (`*.local`) | Project Repository | Responsibility |
+Opis architektury subdomenowej, projekcji modułowych ekosystemu Clonerd, separacji domen deweloperskich (`*.local`) od produkcyjnych (`*.clonerd.com`) oraz współdzielenia sesji SSO w oparciu o bezpieczne pliki cookie i protokół TLS.
+
+<!-- docs:section details -->
+## Zakres i rozwiązanie
+
+### 1. Przegląd Projekcji Domenowych
+
+Clonerd stosuje modułową architekturę wielodomenową. Każda granica funkcjonalna posiada dedykowaną subdomenę:
+
+| Domena | Środowisko Lokalne (`*.local`) | Repozytorium | Odpowiedzialność |
 |---|---|---|---|
-| `www.clonerd.com` | `www.clonerd.com.local` | `www-clonerd-com` | Landing page, public product presentation |
-| `app.clonerd.com` | `app.clonerd.com.local` | `app-clonerd-com` / `app` | Progressive Web App (PWA) workspace & twin control |
-| `user.clonerd.com` | `user.clonerd.com.local` | `user-clonerd-com` | Identity, tenant management, user auth |
-| `docs.clonerd.com` | `docs.clonerd.com.local` | `docs-clonerd-com` | Central documentation portal, guides, runbooks |
-| `api.clonerd.com` | `api.clonerd.com.local` | `api-clonerd-com` / `api` | Unified REST / CQRS / gRPC-Web gateway |
-| `status.clonerd.com` | `status.clonerd.com.local` | `status-clonerd-com` | System health and uptime metrics |
-| `get.clonerd.com` | `get.clonerd.com.local` | `get-clonerd-com` | Release binaries and installer catalog |
-| `download.clonerd.com` | `download.clonerd.com.local` | `download-clonerd-com` | Compatibility redirect to `get` / `sh` |
-| `sh.clonerd.com` | `sh.clonerd.com.local` | `sh-clonerd-com` | One-liner curl shell bootstrap (`curl -sSL ... | bash`) |
-| `proxy.clonerd.com` | `proxy.clonerd.com.local` | `proxy-clonerd-com` | AI token gateway & LiteLLM reverse proxy |
-| `desktop.clonerd.com` | `desktop.clonerd.com.local` | `desktop-clonerd-com` | Remote digital twin desktop surface (noVNC/prepanel) |
-| `admin.clonerd.com` | `admin.clonerd.com.local` | `admin-clonerd-com` | Administrative console, team governance, API policy guardrails (requires Teams plan or operator) |
-| `pay.clonerd.com` | `pay.clonerd.com.local` | `pay-clonerd-com` | Commercial billing gateway, subscription checkout, invoice settlement |
+| `www.clonerd.com` | `www.local` | `www-clonerd-com` | Prezentacja produktu, landing page |
+| `app.clonerd.com` | `app.local` | `app-clonerd-com` / `app` | Progressive Web App (PWA) workspace & twin control |
+| `user.clonerd.com` | `user.local` | `user-clonerd-com` | Tożsamość, zarządzanie tenantem, auth |
+| `docs.clonerd.com` | `docs.local` | `docs-clonerd-com` | Centralny portal dokumentacji i runbooków |
+| `api.clonerd.com` | `api.local` | `api-clonerd-com` / `api` | Zunifikowana brama REST / CQRS / gRPC-Web |
+| `status.clonerd.com` | `status.local` | `status-clonerd-com` | Metryki dostępności i roczny kalendarz SLA |
+| `get.clonerd.com` | `get.local` | `get-clonerd-com` | Dystrybucja wydań binarnych i instalatorów |
+| `download.clonerd.com` | `download.local` | `download-clonerd-com` | Przekierowanie kompatybilności do `get` |
+| `proxy.clonerd.com` | `proxy.local` | `proxy-clonerd-com` | Bramka proxy AI i LiteLLM |
+| `admin.clonerd.com` | `admin.local` | `admin-clonerd-com` | Panel administracyjny zespołów (wymaga planu Teams) |
+| `pay.clonerd.com` | `pay.local` | `pay-clonerd-com` | Bramka rozliczeniowa subskrypcji i płatności |
 
-## Access Control & SSO Session Sharing
+### 2. Kontrola Dostępu i Współdzielenie Sesji SSO
 
-Cross-domain identity and access control rules are formally specified in [`ACCESS_CONTROL_AND_ENTITLEMENTS.md`](./ACCESS_CONTROL_AND_ENTITLEMENTS.md) and backed by the declarative DSL [`docs/dsl/entitlements-access.dsl.json`](../dsl/entitlements-access.dsl.json).
+- Ciasteczka sesyjne SSO (`clonerd_session`) posiadają atrybuty `Domain=.clonerd.com` (lub `.local` w dev) oraz `SameSite=Lax`.
+- Konta darmowe mają dostęp do `user.clonerd.com` oraz `app.clonerd.com`.
+- Dostęp do `admin.clonerd.com` jest bramkowany przez `Teams.check_admin_entitlements`.
 
-Key policies:
-- Single Sign-On session cookies (`clonerd_session`) use `Domain=.clonerd.com` (or `.clonerd.com.local`) and `SameSite=Lax`.
-- Free / solo accounts have access to `user.clonerd.com` and `app.clonerd.com`.
-- Access to `admin.clonerd.com` is guarded by `Teams.check_admin_entitlements` and requires an active, paid Teams subscription (or platform administrator status).
+### 3. Separacja Środowisk: `*.local` vs `*.clonerd.com`
 
-## Local Development & LAN TLS Setup
+- **Środowisko Lokalne (`*.local`):**
+  - Wszystkie subdomeny deweloperskie mapowane są na `127.0.0.1` w `/etc/hosts`.
+  - Caddy generuje lokalny Root CA zaufany przez system operacyjny.
+- **Środowisko Produkcyjne (`*.clonerd.com`):**
+  - Ruch kierowany przez Cloudflare na serwer w Hiszpanii (`31.70.143.182`).
+  - **Zakaz nadpisywania domen `.clonerd.com` w lokalnym `/etc/hosts`**.
 
-To mirror cloud behavior identically during development:
-1. All local domains use the `.clonerd.com.local` suffix and resolve to `127.0.0.1` via `/etc/hosts`.
-2. A lightweight Caddy container (`clonerd-lan-caddy`) runs on host networking ports 80/443.
-3. Caddy generates a self-signed local Root CA (`/data/caddy/pki/authorities/local/root.crt`) which is exported and installed into the host OS certificate store.
-4. Browsers (Chromium, Firefox, Playwright) connect to HTTPS with valid local TLS certificates and zero security warnings.
+<!-- docs:section validation -->
+## Weryfikacja
 
+1. Test rozwiązywania nazw DNS:
+   ```bash
+   dig +short app.clonerd.com
+   ```
+2. Test lokalnego pliku hosts:
+   ```bash
+   grep -E "clonerd" /etc/hosts
+   ```
+
+<!-- docs:section risks -->
+## Ryzyka i następny krok
+
+- **Ryzyko:** Konflikt certyfikatów TLS przy mieszaniu środowisk lokalnych i produkcyjnych.
+- **Mitygacja:** Ścisłe odseparowanie domen z końcówką `.local` od `.clonerd.com`.
+- **Następny krok:** Zautomatyzowany audyt konfiguracji sieciowej w procesie startu panelu klastra.
