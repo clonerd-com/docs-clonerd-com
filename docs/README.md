@@ -48,6 +48,10 @@ Repozytorium `clonerd-com/docs-clonerd-com` stanowi centralny portal wiedzy, spe
 
 - [Wielowarstwowa Architektura Zabezpieczeń i Ochrona przed Kopiowaniem (Anti-Tamper & On-Premise DRM)](ARCHITECTURE/SECURITY_AND_ANTI_TAMPER.md) (`SECURITY_AND_ANTI_TAMPER.md`):
   4-warstwowa strategia obrony: obfuskacja AST i szyfrowanie stringów frontendowych, monolityczna kompilacja Rust z wyczyszczonymi symbolami (stripped ELF), blokada debugowania w czasie wykonywania (`PTRACE_TRACEME`, `TracerPid != 0`, `obfstr`) oraz sprzętowy węzeł DRM z podpisem Ed25519 dla instalacji on-premise.
+- [Audyt Testów, Ekstrakcja Danych i Autonomiczna Pętla Self-Improvement (Koru Autonomous Guardian)](ARCHITECTURE/SELF_IMPROVEMENT_AND_TEST_HARVESTING.md) (`SELF_IMPROVEMENT_AND_TEST_HARVESTING.md`):
+  Audyt luk testowych (w tym 18 widoków bez testów DOM), 3 metody ekstrakcji danych (Runtime Harvester, syntetyczne sondy headless Playwright, telemetria Twinerd) oraz samonaprawcza pętla generowania biletów dla Koru.
+- [Architektura Przetrwania w Trybie Krytycznym i Dynamiczne Przełączanie Ruchu (Critical Attack Survival & Traffic Shifter)](ARCHITECTURE/CRITICAL_ATTACK_SURVIVAL_AND_TRAFFIC_SHIFTING.md) (`CRITICAL_ATTACK_SURVIVAL_AND_TRAFFIC_SHIFTING.md`):
+  Mechanizm przetrwania zmasowanych ataków (DDoS L7, exploit swarm, Slowloris) – kryptograficzna segregacja ruchu, skierowanie autentycznych sesji SSO do nienaruszonego pasma chronionego (70% rezerwy zasobów) oraz zrzucanie ataków do Tarpitu i Cloudflare Under Attack Mode.
 - [Architektura Routingu Domenowego i Separacja Środowisk](ARCHITECTURE/URL_AND_DOMAIN_ROUTING.md) (`URL_AND_DOMAIN_ROUTING.md`):
   Tabela podziału subdomen (`app`, `user`, `api`, `proxy`, `docs`, `status`, `admin`, `pay`), współdzielenie ciasteczek sesyjnych SSO oraz zasady izolacji domen lokalnych (`*.local`) od publicznych (`*.clonerd.com`).
 - [Architektura Kontroli Dostępu i Uprawnień Administracyjnych (DSL)](ARCHITECTURE/ACCESS_CONTROL_AND_ENTITLEMENTS.md) (`ACCESS_CONTROL_AND_ENTITLEMENTS.md`):
