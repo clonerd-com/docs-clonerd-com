@@ -61,6 +61,11 @@ Repozytorium `clonerd-com/docs-clonerd-com` stanowi centralny portal wiedzy, spe
   - `ERR_DEMO_DB_RESET_FAILED`: Niepowodzenie resetu bazy sandbox demo.
   - `ERR_AUTH_UNAUTHORIZED`: Brak uprawnień lub wygaśnięcie sesji tożsamości.
 
+### 4. Plan Wdrożeniowy i Kolejność Działań (`docs/ROADMAP.md`)
+
+- [Plan Działań i Sekwencja Wdrożeniowa Ekosystemu Clonerd/Twinerd](ROADMAP.md) (`ROADMAP.md`):
+  Szczegółowy audyt stanu bieżącego, harmonogram 5 kolejnych faz wdrożeniowych (Faza 1: Utwardzanie binarne i obfuskacja, Faza 2: Multi-Platform Core & FUSE Fallback, Faza 3: Produkcyjny DRM & Serwer Kluczy, Faza 4: Orkiestracja Kanaryjska Floty, Faza 5: Telemetria Live UI & Tauri v2 Desktop) oraz macierz przypisania zadań do repozytoriów.
+
 <!-- docs:section validation -->
 ## Weryfikacja
 
