@@ -236,21 +236,29 @@
       <div class="nav-title">Interfejs &amp; Nawigacja</div>
       <a href="/views" class="nav-link" style="color:var(--accent);font-weight:600;">Katalog Widoków &amp; Diagramy &rarr;</a>
 
-      <div class="nav-title">Guides & Security</div>
+      <div class="nav-title">Architektura &amp; Produkcja</div>
+      <a href="/docs/ARCHITECTURE/PRODUCTION_CLUSTER_DEPLOYMENT_AND_ZERO_TRUST.md" class="nav-link">Produkcja VPS EU-Spain &amp; Zero-Trust</a>
+      <a href="/docs/FEATURE/ACCOUNTS_AND_TWIN_ORCHESTRATION.md" class="nav-link">Orkiestracja Twinerd &amp; Clonerd</a>
+      <a href="/docs/ARCHITECTURE/CRITICAL_ATTACK_SURVIVAL_AND_TRAFFIC_SHIFTING.md" class="nav-link">Ochrona DDoS &amp; Traffic Shifting</a>
+      <a href="/docs/ARCHITECTURE/SECURITY_AND_ANTI_TAMPER.md" class="nav-link">Anti-Tamper &amp; On-Premise DRM</a>
+      <a href="/docs/ARCHITECTURE/LICENSE_POLICY_AND_ANTI_AI_MINING.md" class="nav-link">Licencja Anti-AI Mining &amp; TDM</a>
+
+      <div class="nav-title">Guides &amp; Security</div>
       <a href="/admin-invite-code" class="nav-link">Administrator Invite Code</a>
-      <a href="/demo-mode" class="nav-link">Demo Mode & Database</a>
-      <a href="/device-activation" class="nav-link">Device Activation & Pairing</a>
-      <a href="/domain-routing" class="nav-link">URL & Domain Routing</a>
+      <a href="/demo-mode" class="nav-link">Demo Mode &amp; Database</a>
+      <a href="/device-activation" class="nav-link">Device Activation &amp; Pairing</a>
+      <a href="/domain-routing" class="nav-link">URL &amp; Domain Routing</a>
       
-      <div class="nav-title">Diagnostics & Errors</div>
+      <div class="nav-title">Diagnostics &amp; Errors</div>
       <a href="/errors/ERR_INVITE_CODE_INVALID" class="nav-link">ERR_INVITE_CODE_INVALID</a>
       <a href="/errors/ERR_DEMO_DB_RESET_FAILED" class="nav-link">ERR_DEMO_DB_RESET_FAILED</a>
       <a href="/errors/ERR_AUTH_UNAUTHORIZED" class="nav-link">ERR_AUTH_UNAUTHORIZED</a>
       
       <div class="nav-title">Ecosystem Links</div>
-      <a href="https://app.clonerd.com.local" class="nav-link" target="_blank">App Shell &rarr;</a>
-      <a href="https://user.clonerd.com.local" class="nav-link" target="_blank">User Identity &rarr;</a>
-      <a href="https://status.clonerd.com.local" class="nav-link" target="_blank">Status Dashboard &rarr;</a>
+      <a href="https://clonerd.com" class="nav-link" target="_blank">Portal Główny &rarr;</a>
+      <a href="https://app.clonerd.com" class="nav-link" target="_blank">Aplikacja PWA &rarr;</a>
+      <a href="https://status.clonerd.com" class="nav-link" target="_blank">Status Klastra &rarr;</a>
+      <a href="https://admin.clonerd.com" class="nav-link" target="_blank">Panel Floty &rarr;</a>
     </nav>
   </aside>
 
@@ -268,8 +276,24 @@
         <h3>Katalog Widoków, Menu i Akcji CQRS</h3>
         <p>Szczegółowa mapa wszystkich 20 widoków i 4 kontekstów roboczych (WORK, MANAGER, ROZLICZENIA, CONFIG) z interaktywnymi diagramami Mermaid i procedurami proc://.</p>
       </a>
+      <a href="/docs/ARCHITECTURE/PRODUCTION_CLUSTER_DEPLOYMENT_AND_ZERO_TRUST.md" class="card" style="border-color:#10b981;">
+        <h3>Produkcja VPS EU-Spain &amp; Zero-Trust</h3>
+        <p>Wdrożenie produkcyjne 10 publicznych domen (100% 200 OK) na serwerze w Hiszpanii (31.70.143.182), asymetryczny bastion SSH i alerty urirun-mail.</p>
+      </a>
+      <a href="/docs/FEATURE/ACCOUNTS_AND_TWIN_ORCHESTRATION.md" class="card" style="border-color:#6366f1;">
+        <h3>Orkiestracja Twinerd &amp; Clonerd</h3>
+        <p>Porównanie natywnego silnika Rust Twinerd (&lt;0.85s CoW, wirtualne ekrany GPU) vs Python/Docker oraz moduł poświadczeń clonerd-accounts.</p>
+      </a>
+      <a href="/docs/ARCHITECTURE/CRITICAL_ATTACK_SURVIVAL_AND_TRAFFIC_SHIFTING.md" class="card">
+        <h3>Ochrona DDoS &amp; Dynamiczny Tarpit</h3>
+        <p>Separacja wektorów zmasowanego ataku, kierowanie wrogiego ruchu do tarpitu i zachowanie 100% SLA dla autentycznych użytkowników.</p>
+      </a>
+      <a href="/docs/ARCHITECTURE/SECURITY_AND_ANTI_TAMPER.md" class="card">
+        <h3>Anti-Tamper &amp; On-Premise DRM</h3>
+        <p>4-warstwowa obrona kodu: obfuskacja AST, stripped ELF bez symboli, ptrace tripwires (TracerPid != 0) oraz licencje węzłów Ed25519.</p>
+      </a>
       <a href="/device-activation" class="card">
-        <h3>Device Activation & Pairing</h3>
+        <h3>Device Activation &amp; Pairing</h3>
         <p>Aktywacja i parowanie urządzeń, przepisywanie kodów ABCD-EFGH, skanowanie serwerów MCP, modeli LLM oraz odwoływanie dostępu.</p>
       </a>
       <a href="/admin-invite-code" class="card">
@@ -281,7 +305,7 @@
         <p>Isolated SQLite database cloning, auto-reset mechanics when entering demo mode, and safeguarding live user data.</p>
       </a>
       <a href="/domain-routing" class="card">
-        <h3>URL & Domain Routing</h3>
+        <h3>URL &amp; Domain Routing</h3>
         <p>Local *.local domains, LAN TLS certificates, Caddy reverse proxy mapping, and ecosystem service projections.</p>
       </a>
     </div>
