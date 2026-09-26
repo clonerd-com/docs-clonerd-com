@@ -1,0 +1,58 @@
+{
+  "schema": "wellmanifest.license-policy/v1",
+  "owner": "wellmanifest/license",
+  "title": "Wellmanifest License Selection and Anti-AI Mining Policy",
+  "version": 1,
+  "rules": [
+    {
+      "id": "RULE-LIC-001",
+      "name": "Explicit User Preference",
+      "condition": "user_declared_license IS NOT NULL",
+      "action": "APPLY(user_declared_license)",
+      "priority": 1
+    },
+    {
+      "id": "RULE-LIC-002",
+      "name": "Public Open Source Python Package",
+      "condition": "repository_visibility == 'public' AND (has_pyproject_toml OR has_setup_py) AND is_standalone_library",
+      "profile": "opensource-python",
+      "license_template": "APACHE_2.0.txt",
+      "spdx_id": "Apache-2.0",
+      "priority": 2
+    },
+    {
+      "id": "RULE-LIC-003",
+      "name": "Web and Landing Page Applications",
+      "condition": "is_web_project OR has_html_frontend OR is_saas_portal",
+      "profile": "proprietary-anti-mining",
+      "license_template": "PROPRIETARY_ANTI_AI_MINING.txt",
+      "spdx_id": "LicenseRef-Clonerd-Proprietary-Anti-Mining",
+      "priority": 3
+    },
+    {
+      "id": "RULE-LIC-004",
+      "name": "Private Enterprise and Core Repositories",
+      "condition": "repository_visibility == 'private' OR is_core_virtualization_engine",
+      "profile": "proprietary-anti-mining",
+      "license_template": "PROPRIETARY_ANTI_AI_MINING.txt",
+      "spdx_id": "LicenseRef-Clonerd-Proprietary-Anti-Mining",
+      "priority": 4
+    }
+  ],
+  "anti_ai_controls": {
+    "eu_directive_2019_790_art4_opt_out": true,
+    "disallow_commercial_training": true,
+    "disallow_open_weights_training": true,
+    "disallow_embeddings_and_rag": true,
+    "disallow_code_completion_ingestion": true,
+    "prohibited_entities": [
+      "Microsoft / GitHub Copilot",
+      "OpenAI Codex / ChatGPT",
+      "Google Gemini / PaLM / Codey",
+      "Anthropic Claude",
+      "Meta LLaMA",
+      "Amazon Titan / CodeWhisperer",
+      "Mistral AI"
+    ]
+  }
+}

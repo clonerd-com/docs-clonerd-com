@@ -56,6 +56,8 @@ Repozytorium `clonerd-com/docs-clonerd-com` stanowi centralny portal wiedzy, spe
   Tabela podziału subdomen (`app`, `user`, `api`, `proxy`, `docs`, `status`, `admin`, `pay`), współdzielenie ciasteczek sesyjnych SSO oraz zasady izolacji domen lokalnych (`*.local`) od publicznych (`*.clonerd.com`).
 - [Architektura Kontroli Dostępu i Uprawnień Administracyjnych (DSL)](ARCHITECTURE/ACCESS_CONTROL_AND_ENTITLEMENTS.md) (`ACCESS_CONTROL_AND_ENTITLEMENTS.md`):
   Maszyna stanów uprawnień, przepływ uwierzytelniania i płatności, polityka graniczna uprawnień agentów AI w integracjach zewnętrznych (GitHub / Jira guardrails).
+- [Standard Licencjonowania Wellmanifest, Polityka Anty-Mining AI i Matryca Decyzyjna (wellmanifest/license)](ARCHITECTURE/LICENSE_POLICY_AND_ANTI_AI_MINING.md) (`LICENSE_POLICY_AND_ANTI_AI_MINING.md`):
+  Oficjalne profile licencyjne: Apache 2.0 dla publicznych paczek Pythona vs restrykcyjna licencja komercyjna Anti-AI Mining dla stron WWW, aplikacji webowych i projektów prywatnych z klauzulą TDM Opt-Out (Art. 4 Dyrektywy UE 2019/790).
 
 ### 3. Operacyjne Księgi Błędów (`wellmanifest/logs`)
 
