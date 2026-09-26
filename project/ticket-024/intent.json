@@ -1,0 +1,73 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-024",
+  "summary": "Add realization and execution plan document",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-024/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/PLAN_REALIZACJI.md",
+    "docs/README.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "bd73a67d9d54ebbfe33517677e7878b7ba8eb590",
+    "targetBranch": "main",
+    "outcome": "Add comprehensive realization and execution plan document in Polish, index it in docs/README.md, and define detailed operational backlog for Clonerd/Twinerd ecosystem.",
+    "nonGoals": [
+      "No breaking changes to public navigation or existing documentation routes"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add comprehensive realization and execution plan document and update central documentation catalog",
+      "components": [
+        {
+          "name": "docs-portal",
+          "paths": [
+            "docs/PLAN_REALIZACJI.md",
+            "docs/README.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert PLAN_REALIZACJI.md and README.md changes."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Governance checks pass with GOV-PASS."
+      }
+    ]
+  }
+}

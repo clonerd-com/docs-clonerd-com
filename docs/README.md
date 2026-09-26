@@ -9,11 +9,12 @@
   "owner": "clonerd-com/docs-clonerd-com",
   "scope": "repository",
   "updated": "2026-09-26",
-  "source_revision": "1c422be74a2855a3bd08efe6b1c07007de60fe51",
+  "source_revision": "bd73a67d9d54ebbfe33517677e7878b7ba8eb590",
   "priority": "P1",
   "evidence": [
     "docs/FEATURE/ACCOUNTS_AND_TWIN_ORCHESTRATION.md",
-    "docs/ARCHITECTURE/PRODUCTION_CLUSTER_DEPLOYMENT_AND_ZERO_TRUST.md"
+    "docs/ARCHITECTURE/PRODUCTION_CLUSTER_DEPLOYMENT_AND_ZERO_TRUST.md",
+    "docs/PLAN_REALIZACJI.md"
   ]
 }
 ---
@@ -76,8 +77,10 @@ Repozytorium `clonerd-com/docs-clonerd-com` stanowi centralny portal wiedzy, spe
   - `ERR_DEMO_DB_RESET_FAILED`: Niepowodzenie resetu bazy sandbox demo.
   - `ERR_AUTH_UNAUTHORIZED`: Brak uprawnień lub wygaśnięcie sesji tożsamości.
 
-### 4. Plan Wdrożeniowy i Kolejność Działań (`docs/ROADMAP.md`)
+### 4. Plany Wdrożeniowe i Backlog Realizacji (`docs/ROADMAP.md`, `docs/PLAN_REALIZACJI.md`)
 
+- [Plan Realizacji Zadań i Backlog Ekosystemu Clonerd/Twinerd](PLAN_REALIZACJI.md) (`PLAN_REALIZACJI.md`):
+  Operacyjny backlog i rejestr zadań do wykonania w podziale na 5 kluczowych obszarów: Bezpieczny Bastion 8888 & urirun-mail, Autonomiczny nadzór Koru i brakujące testy, Dynamiczny kalendarz status.clonerd.com z persystencją i SSE, Standard licencyjny wellmanifest/license oraz Utwardzanie binarne PyO3 i obfuskacja AST frontendu.
 - [Plan Działań i Sekwencja Wdrożeniowa Ekosystemu Clonerd/Twinerd](ROADMAP.md) (`ROADMAP.md`):
   Szczegółowy audyt stanu bieżącego, harmonogram 5 kolejnych faz wdrożeniowych (Faza 1: Utwardzanie binarne i obfuskacja, Faza 2: Multi-Platform Core & FUSE Fallback, Faza 3: Produkcyjny DRM & Serwer Kluczy, Faza 4: Orkiestracja Kanaryjska Floty, Faza 5: Telemetria Live UI & Tauri v2 Desktop) oraz macierz przypisania zadań do repozytoriów.
 
