@@ -41,9 +41,13 @@ Repozytorium `clonerd-com/docs-clonerd-com` stanowi centralny portal wiedzy, spe
   Bezpieczne środowisko sandbox bez ryzyka kontaminacji danych produkcyjnych, automatyczny reset bazy przy każdym wejściu z czystego szablonu `demo-template.sqlite3`.
 - [Aktywacja i Parowanie Urządzeń (Device Activation & Pairing)](FEATURE/DEVICE_ACTIVATION.md) (`DEVICE_ACTIVATION.md`):
   Bezpieczne parowanie lokalnych maszyn i demonów z centralną tożsamością Clonerd za pomocą 8-znakowych kodów grantu, skanowanie lokalnych serwerów MCP i modeli LLM.
+- [Natywny Silnik Cyfrowych Bliźniaków Twinerd w Języku Rust](FEATURE/TWINERD_RUST_CORE.md) (`TWINERD_RUST_CORE.md`):
+  Modułowy silnik wirtualizacji stacji roboczych o czasie startu < 1 sekundy (50x szybciej niż Python), architektura zero-copy OverlayFS CoW, natywny asynchroniczny mostek RFB/VNC do WebSocket w Tokio, RFC 8628 Device Flow oraz unifikacja interfejsu web.
 
 ### 2. Architektura i Projekcje Sieciowe (`docs/ARCHITECTURE/`)
 
+- [Wielowarstwowa Architektura Zabezpieczeń i Ochrona przed Kopiowaniem (Anti-Tamper & On-Premise DRM)](ARCHITECTURE/SECURITY_AND_ANTI_TAMPER.md) (`SECURITY_AND_ANTI_TAMPER.md`):
+  4-warstwowa strategia obrony: obfuskacja AST i szyfrowanie stringów frontendowych, monolityczna kompilacja Rust z wyczyszczonymi symbolami (stripped ELF), blokada debugowania w czasie wykonywania (`PTRACE_TRACEME`, `TracerPid != 0`, `obfstr`) oraz sprzętowy węzeł DRM z podpisem Ed25519 dla instalacji on-premise.
 - [Architektura Routingu Domenowego i Separacja Środowisk](ARCHITECTURE/URL_AND_DOMAIN_ROUTING.md) (`URL_AND_DOMAIN_ROUTING.md`):
   Tabela podziału subdomen (`app`, `user`, `api`, `proxy`, `docs`, `status`, `admin`, `pay`), współdzielenie ciasteczek sesyjnych SSO oraz zasady izolacji domen lokalnych (`*.local`) od publicznych (`*.clonerd.com`).
 - [Architektura Kontroli Dostępu i Uprawnień Administracyjnych (DSL)](ARCHITECTURE/ACCESS_CONTROL_AND_ENTITLEMENTS.md) (`ACCESS_CONTROL_AND_ENTITLEMENTS.md`):
