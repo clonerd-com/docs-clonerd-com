@@ -8,10 +8,13 @@
   "status": "accepted",
   "owner": "clonerd-com/docs-clonerd-com",
   "scope": "repository",
-  "updated": "2026-09-25",
-  "source_revision": "eb8b52b5f3d80c2581870c307f30ad0751c49bc4",
+  "updated": "2026-09-26",
+  "source_revision": "1c422be74a2855a3bd08efe6b1c07007de60fe51",
   "priority": "P1",
-  "evidence": ["docs/FEATURE/CLUSTER_FLEET_MANAGER.md", "docs/FEATURE/AUTONOMOUS_TICKET_MANAGEMENT.md"]
+  "evidence": [
+    "docs/FEATURE/ACCOUNTS_AND_TWIN_ORCHESTRATION.md",
+    "docs/ARCHITECTURE/PRODUCTION_CLUSTER_DEPLOYMENT_AND_ZERO_TRUST.md"
+  ]
 }
 ---
 
@@ -43,11 +46,15 @@ Repozytorium `clonerd-com/docs-clonerd-com` stanowi centralny portal wiedzy, spe
   Bezpieczne parowanie lokalnych maszyn i demonów z centralną tożsamością Clonerd za pomocą 8-znakowych kodów grantu, skanowanie lokalnych serwerów MCP i modeli LLM.
 - [Natywny Silnik Cyfrowych Bliźniaków Twinerd w Języku Rust](FEATURE/TWINERD_RUST_CORE.md) (`TWINERD_RUST_CORE.md`):
   Modułowy silnik wirtualizacji stacji roboczych o czasie startu < 1 sekundy (50x szybciej niż Python), architektura zero-copy OverlayFS CoW, natywny asynchroniczny mostek RFB/VNC do WebSocket w Tokio, RFC 8628 Device Flow oraz unifikacja interfejsu web.
+- [Orkiestracja Silników Twinerd i Clonerd z Pakietem clonerd-accounts](FEATURE/ACCOUNTS_AND_TWIN_ORCHESTRATION.md) (`ACCOUNTS_AND_TWIN_ORCHESTRATION.md`):
+  Porównanie możliwości replikacyjnych silnika Rust Twinerd vs Python Clonerd, architektura wydzielonego modułu poświadczeń `clonerd-accounts` oraz podręcznik integracji CLI i wstrzykiwania zmiennych do bliźniaków.
 
 ### 2. Architektura i Projekcje Sieciowe (`docs/ARCHITECTURE/`)
 
 - [Wielowarstwowa Architektura Zabezpieczeń i Ochrona przed Kopiowaniem (Anti-Tamper & On-Premise DRM)](ARCHITECTURE/SECURITY_AND_ANTI_TAMPER.md) (`SECURITY_AND_ANTI_TAMPER.md`):
   4-warstwowa strategia obrony: obfuskacja AST i szyfrowanie stringów frontendowych, monolityczna kompilacja Rust z wyczyszczonymi symbolami (stripped ELF), blokada debugowania w czasie wykonywania (`PTRACE_TRACEME`, `TracerPid != 0`, `obfstr`) oraz sprzętowy węzeł DRM z podpisem Ed25519 dla instalacji on-premise.
+- [Architektura Produkcyjna Klastra EU-Spain i Asymetryczny Bastion Zero-Trust](ARCHITECTURE/PRODUCTION_CLUSTER_DEPLOYMENT_AND_ZERO_TRUST.md) (`PRODUCTION_CLUSTER_DEPLOYMENT_AND_ZERO_TRUST.md`):
+  Oficjalna topologia wdrożenia w Hiszpanii (`31.70.143.182`), 10 publicznych domen (100% 200 OK), odwrotne proxy Caddy z Let's Encrypt i ochroną anty-DDoS, zdalny rurociąg aktualizacji SSH oraz powiadomienia o incydentach przez `urirun-mail`.
 - [Audyt Testów, Ekstrakcja Danych i Autonomiczna Pętla Self-Improvement (Koru Autonomous Guardian)](ARCHITECTURE/SELF_IMPROVEMENT_AND_TEST_HARVESTING.md) (`SELF_IMPROVEMENT_AND_TEST_HARVESTING.md`):
   Audyt luk testowych (w tym 18 widoków bez testów DOM), 3 metody ekstrakcji danych (Runtime Harvester, syntetyczne sondy headless Playwright, telemetria Twinerd) oraz samonaprawcza pętla generowania biletów dla Koru.
 - [Architektura Przetrwania w Trybie Krytycznym i Dynamiczne Przełączanie Ruchu (Critical Attack Survival & Traffic Shifter)](ARCHITECTURE/CRITICAL_ATTACK_SURVIVAL_AND_TRAFFIC_SHIFTING.md) (`CRITICAL_ATTACK_SURVIVAL_AND_TRAFFIC_SHIFTING.md`):

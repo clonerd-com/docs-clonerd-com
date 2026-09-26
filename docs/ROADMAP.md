@@ -32,12 +32,20 @@ Kompleksowy audyt stanu ekosystemu oraz usystematyzowany, sekwencyjny plan wdro�
 ### 1. Diagnoza Stanu Bieżącego (Co zostało ukończone)
 
 W ostatnich cyklach zrealizowano kluczowe fundamenty technologiczne:
-- **Aktualizacja produkcji w Hiszpanii (`vps-eu-spain`)**: Sukces bezpiecznego wdrożenia (`maint_1790405344_vps-eu-spain`) w 25.82 s z zerowym przestojem i 100% weryfikacją E2E.
+- **Pełne uruchomienie produkcji w Hiszpanii (`31.70.143.182`)**: Wszystkie 10 publicznych domen (`clonerd.com`, `www.clonerd.com`, `app`, `api`, `pay`, `docs`, `status`, `get`, `sh`, `admin`) odpowiada kodem HTTP 200 OK z automatycznym TLS Let's Encrypt i proxy Caddy.
+- **Naprawa i konteneryzacja bramki płatności `pay-clonerd-com`**: Wygenerowanie dedykowanego obrazu z biblioteką `cryptography` i zintegrowanie w `deployment/compose.yml`.
+- **Zdalny updater węzłów i powiadomienia UriRun Mail**: Skrypt `cluster/scripts/update-node-remote.sh` z bezpiecznym push przez SSH oraz automatyczne alertowanie telemetryczne o wdrożeniach i incydentach przez `cluster/scripts/notify-urirun-email.py`.
 - **Natywny silnik Twinerd w Rust**: Utworzenie modularnego workspace `twinerd`, kompilacja binarek release ELF z pełnym strippingiem symboli (`strip = true`), obsługa parowania urządzeń CLI (RFC 8628 Device Flow) oraz utworzenie prywatnego repozytorium na GitHub (`https://github.com/clonerd-com/twinerd`).
+- **Samodzielny pakiet zarządzania tożsamościami `clonerd-accounts`**: Wyodrębnienie skanowania i wstrzykiwania poświadczeń deweloperskich do niezależnej biblioteki z adapterami dla Twinerd i Clonerd.
+- **Harmonizacja i publikacja standardów `wellmanifest/*`**:
+  - `wellmanifest/license`: Standard anty-miningowy AI i klauzula TDM Opt-Out dla Tomasza Sapletty Prototypowanie.pl.
+  - `wellmanifest/deployment`: Asymetryczny bastion Zero-Trust i 5-etapowy bezpieczny rurociąg wdrożeń.
+  - `wellmanifest/twin-lifecycle`: Natywny runtime Rust, izolacja OverlayFS CoW i strażnik C-ABI `libtwinerd_guard.so`.
+  - `wellmanifest/status`: 53-tygodniowy kalendarz roczny, separacja wektorów DDoS (`ddos_mitigation`) i walidator JSON.
+  - `wellmanifest/repair-lifecycle`: Autonomiczna samonaprawa Koru w czasie rzeczywistym i shunting wektorów ataku do tarpitu.
 - **Dwusilnikowy wybór w UI (`app.clonerd.com`)**: Użytkownik ma bezpośrednią możliwość wyboru silnika `⚡ Twinerd (Rust Native Core)` lub `🐳 Clonerd (Standard Engine)`.
-- **Architektura anty-tamper**: 4-warstwowa specyfikacja ochrony kodu przed dekompilacją i kradzieżą on-premise udokumentowana w standardzie `wellmanifest/docs`.
 - **Autonomiczny nadzór Koru**: Dedykowany demon orkiestracji biletów aktywny na gnieździe `/run/user/1000/koru-autopilot-clonerd.sock`.
-- **Wszystkie 56 testów klastra**: 100% zielonych wyników w `cluster/tests`.
+- **Wszystkie testy klastra**: 100% zielonych wyników w `cluster/tests`.
 
 ---
 
