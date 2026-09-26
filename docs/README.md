@@ -58,6 +58,8 @@ Repozytorium `clonerd-com/docs-clonerd-com` stanowi centralny portal wiedzy, spe
   Maszyna stanów uprawnień, przepływ uwierzytelniania i płatności, polityka graniczna uprawnień agentów AI w integracjach zewnętrznych (GitHub / Jira guardrails).
 - [Standard Licencjonowania Wellmanifest, Polityka Anty-Mining AI i Matryca Decyzyjna (wellmanifest/license)](ARCHITECTURE/LICENSE_POLICY_AND_ANTI_AI_MINING.md) (`LICENSE_POLICY_AND_ANTI_AI_MINING.md`):
   Oficjalne profile licencyjne: Apache 2.0 dla publicznych paczek Pythona vs restrykcyjna licencja komercyjna Anti-AI Mining dla stron WWW, aplikacji webowych i projektów prywatnych z klauzulą TDM Opt-Out (Art. 4 Dyrektywy UE 2019/790).
+- [Architektura Izolowanego Bastionu Zarządzania i Autonomicznego Przetrwania Koru](ARCHITECTURE/ISOLATED_MANAGEMENT_CONTROL_PLANE_AND_KORU_SURVIVAL.md) (`ISOLATED_MANAGEMENT_CONTROL_PLANE_AND_KORU_SURVIVAL.md`):
+  Topologia Zero-Trust Asymmetric Bastion Control Plane z izolacją węzłów roboczych (brak lateral movement), telemetrią tripwire, natychmiastowym alertowaniem urirun-mail oraz 4-fazową samoobroną i remediacją w czasie rzeczywistym przez silnik Koru.
 
 ### 3. Operacyjne Księgi Błędów (`wellmanifest/logs`)
 
