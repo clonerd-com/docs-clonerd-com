@@ -1,20 +1,3 @@
----
-{
-  "schema": "wellmanifest.docs/document/v2",
-  "id": "url_and_domain_routing_architecture",
-  "kind": "service",
-  "version": 1,
-  "title": "Architektura Routingu Domenowego i Separacja Środowisk",
-  "status": "accepted",
-  "owner": "clonerd-com/docs-clonerd-com",
-  "scope": "repository",
-  "updated": "2026-09-25",
-  "source_revision": "eb8b52b5f3d80c2581870c307f30ad0751c49bc4",
-  "priority": "P2",
-  "evidence": ["Caddyfile", "compose.yml"]
-}
----
-
 # Architektura Routingu Domenowego i Separacja Środowisk
 
 <!-- docs:section summary -->

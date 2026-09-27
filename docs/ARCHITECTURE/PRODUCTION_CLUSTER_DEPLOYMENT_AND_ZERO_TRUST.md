@@ -1,23 +1,3 @@
----
-{
-  "schema": "wellmanifest.docs/document/v2",
-  "id": "production_cluster_deployment_and_zero_trust",
-  "kind": "architecture",
-  "version": 1,
-  "title": "Architektura Produkcyjna Klastra EU-Spain i Asymetryczny Bastion Zero-Trust (clonerd.com)",
-  "status": "accepted",
-  "owner": "clonerd-com/docs-clonerd-com",
-  "scope": "repository",
-  "updated": "2026-09-26",
-  "source_revision": "1c422be74a2855a3bd08efe6b1c07007de60fe51",
-  "priority": "P1",
-  "evidence": [
-    "docs/ARCHITECTURE/CRITICAL_ATTACK_SURVIVAL_AND_TRAFFIC_SHIFTING.md",
-    "docs/ARCHITECTURE/ISOLATED_MANAGEMENT_CONTROL_PLANE_AND_KORU_SURVIVAL.md"
-  ]
-}
----
-
 # Architektura Produkcyjna Klastra EU-Spain i Asymetryczny Bastion Zero-Trust
 
 <!-- docs:section summary -->

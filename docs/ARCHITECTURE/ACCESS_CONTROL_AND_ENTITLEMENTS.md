@@ -1,20 +1,3 @@
----
-{
-  "schema": "wellmanifest.docs/document/v2",
-  "id": "access_control_and_entitlements_architecture",
-  "kind": "service",
-  "version": 1,
-  "title": "Architektura Kontroli Dostępu i Uprawnień Administracyjnych (DSL)",
-  "status": "accepted",
-  "owner": "clonerd-com/docs-clonerd-com",
-  "scope": "repository",
-  "updated": "2026-09-25",
-  "source_revision": "eb8b52b5f3d80c2581870c307f30ad0751c49bc4",
-  "priority": "P2",
-  "evidence": ["docs/dsl/entitlements-access.dsl.json"]
-}
----
-
 # Architektura Kontroli Dostępu i Uprawnień Administracyjnych (DSL)
 
 <!-- docs:section summary -->

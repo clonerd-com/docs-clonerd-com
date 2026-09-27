@@ -1,20 +1,3 @@
----
-{
-  "schema": "wellmanifest.docs/document/v2",
-  "id": "security_and_anti_tamper_architecture",
-  "kind": "service",
-  "version": 1,
-  "title": "Wielowarstwowa Architektura Zabezpieczeń i Ochrona przed Kopiowaniem (Anti-Tamper & On-Premise DRM)",
-  "status": "accepted",
-  "owner": "clonerd-com/docs-clonerd-com",
-  "scope": "repository",
-  "updated": "2026-09-26",
-  "source_revision": "f81c934f81c934f81c934f81c934f81c934f81c9",
-  "priority": "P1",
-  "evidence": ["docs/FEATURE/TWINERD_RUST_CORE.md"]
-}
----
-
 # Wielowarstwowa Architektura Zabezpieczeń i Ochrona przed Kopiowaniem (Anti-Tamper & On-Premise DRM)
 
 <!-- docs:section summary -->

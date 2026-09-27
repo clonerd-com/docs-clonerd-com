@@ -1,24 +1,3 @@
----
-{
-  "schema": "wellmanifest.docs/document/v2",
-  "id": "critical_attack_survival_and_traffic_shifting",
-  "kind": "service",
-  "version": 1,
-  "title": "Architektura Przetrwania w Trybie Krytycznym i Dynamiczne Przełączanie Ruchu (Critical Attack Survival & Traffic Shifter)",
-  "status": "accepted",
-  "owner": "clonerd-com/docs-clonerd-com",
-  "scope": "repository",
-  "updated": "2026-09-26",
-  "source_revision": "b74a1288c1b29a67451296bcf335e236541d8e87",
-  "priority": "P1",
-  "evidence": [
-    "cluster/src/cluster_panel/guardian_service.py",
-    "cluster/src/cluster_panel/security_service.py",
-    "tests-twin-ux/twin_ux/ddos_twin.py"
-  ]
-}
----
-
 # Architektura Przetrwania w Trybie Krytycznym i Dynamiczne Przełączanie Ruchu (Critical Attack Survival & Traffic Shifter)
 
 <!-- docs:section summary -->
