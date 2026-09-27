@@ -1,24 +1,3 @@
----
-{
-  "schema": "wellmanifest.docs/document/v2",
-  "id": "self_improvement_and_test_harvesting",
-  "kind": "service",
-  "version": 1,
-  "title": "Audyt Testów, Ekstrakcja Danych i Autonomiczna Pętla Self-Improvement (Koru Autonomous Guardian)",
-  "status": "accepted",
-  "owner": "clonerd-com/docs-clonerd-com",
-  "scope": "repository",
-  "updated": "2026-09-26",
-  "source_revision": "b74a1288c1b29a67451296bcf335e236541d8e87",
-  "priority": "P1",
-  "evidence": [
-    "cluster/src/cluster_panel/log_ticket_harvester.py",
-    "cluster/tests/test_log_ticket_harvester.py",
-    "tests-twin-ux/twin_ux/ddos_twin.py"
-  ]
-}
----
-
 # Audyt Testów, Ekstrakcja Danych i Autonomiczna Pętla Self-Improvement (Koru Autonomous Guardian)
 
 <!-- docs:section summary -->

@@ -1,26 +1,3 @@
----
-{
-  "schema": "wellmanifest.docs/document/v2",
-  "id": "isolated_management_control_plane_and_koru_survival",
-  "kind": "service",
-  "version": 1,
-  "title": "Architektura Izolowanego Bastionu Zarządzania i Autonomicznego Przetrwania Koru (Zero-Trust Control Plane & Real-Time Koru Remediation)",
-  "status": "accepted",
-  "owner": "clonerd-com/docs-clonerd-com",
-  "scope": "repository",
-  "updated": "2026-09-26",
-  "source_revision": "6f604d3b99a1aa29f76fe15232f0784d0f0df4b1",
-  "priority": "P1",
-  "evidence": [
-    "cluster/src/cluster_panel/maintenance_service.py",
-    "cluster/src/cluster_panel/guardian_service.py",
-    "cluster/src/cluster_panel/traffic_shifter.py",
-    "cluster/scripts/notify-urirun-email.py",
-    "cluster/scripts/update-node-remote.sh"
-  ]
-}
----
-
 # Architektura Izolowanego Bastionu Zarządzania i Autonomicznego Przetrwania Koru (Zero-Trust Control Plane & Real-Time Koru Remediation)
 
 <!-- docs:section summary -->

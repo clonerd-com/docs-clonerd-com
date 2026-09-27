@@ -1,24 +1,3 @@
----
-{
-  "schema": "wellmanifest.docs/document/v2",
-  "id": "license_policy_and_anti_ai_mining",
-  "kind": "service",
-  "version": 1,
-  "title": "Standard Licencjonowania Wellmanifest, Polityka Anty-Mining AI i Matryca Decyzyjna (wellmanifest/license)",
-  "status": "accepted",
-  "owner": "clonerd-com/docs-clonerd-com",
-  "scope": "repository",
-  "updated": "2026-09-26",
-  "source_revision": "d2a81f32a688b1e84d412bcf335e236541d8e87",
-  "priority": "P1",
-  "evidence": [
-    "LICENSE",
-    "scripts/PROPRIETARY_ANTI_AI_LICENSE.txt",
-    "docs/ARCHITECTURE/SECURITY_AND_ANTI_TAMPER.md"
-  ]
-}
----
-
 # Standard Licencjonowania Wellmanifest, Polityka Anty-Mining AI i Matryca Decyzyjna (wellmanifest/license)
 
 <!-- docs:section summary -->
