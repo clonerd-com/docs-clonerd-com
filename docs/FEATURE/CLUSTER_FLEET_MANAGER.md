@@ -1,17 +1,20 @@
 ---
 {
   "schema": "wellmanifest.docs/document/v2",
-  "id": "cluster_fleet_manager_feature",
+  "id": "cluster-fleet-manager",
   "kind": "feature",
   "version": 1,
   "title": "Panel Zarządzania Flotą Klastrów i Selektywna Migracja Tenantów",
   "status": "accepted",
   "owner": "clonerd-com/docs-clonerd-com",
   "scope": "repository",
-  "updated": "2026-09-25",
-  "source_revision": "eb8b52b5f3d80c2581870c307f30ad0751c49bc4",
+  "updated": "2026-09-27",
+  "source_revision": "247c55205685167ba6dadbef6253f0cdb9f683a2",
   "priority": "P1",
-  "evidence": ["cluster/src/cluster_panel/server.py", "tests/test_panel.py"]
+  "evidence": [
+    "repo://cluster/src/cluster_panel/server.py",
+    "repo://tests/test_panel.py"
+  ]
 }
 ---
 
@@ -25,42 +28,27 @@ Wdrożenie centralnego panelu orkiestracji wieloregionalnej floty klastrów (`ht
 <!-- docs:section details -->
 ## Zakres i rozwiązanie
 
-### 1. Architektura i Zakładki Panelu (`127.0.0.1:8888`)
-
-Panel operacyjny działa w izolacji lokalnej z zachowaniem stanu w adresie URL (`?tab=...&modal=...&server=...`):
-- **Tab 1: 🖥️ Węzły & Klastry**: Rejestracja węzłów (Hiszpania / Madryt `31.70.143.182`, Niemcy / Frankfurt, USA / Virginia), edycja adresów IP, podgląd hashów wersji gita oraz healthcheck sond.
-- **Tab 2: 👥 Użytkownicy & Migracje**: Selektywna migracja tenantów między klastrami w czasie rzeczywistym z blokadą write-drain i streamingiem danych.
-- **Tab 3: ☁️ Cloudflare DNS**: Inline edycja adresów IP i flag proxy dla subdomen produkcyjnych (`app`, `user`, `api`, `proxy`, `status`, `get`).
-- **Tab 4: 💾 Backup & Rollback**: Cykliczne kopie SQLite co 60 sekund przez natywne API `con.backup(bck)`, tworzenie snapshotów i natychmiastowe przywracanie stanu z kopią bezpieczeństwa `pre-rollback`.
-- **Tab 5: 🛡️ Bezpieczeństwo & Audyt**: 1-kliknięciowe utwardzanie systemu CIS Linux Benchmark oraz dziennik audytu z sumami kryptograficznymi SHA-256.
-- **Tab 6: 🤖 Autonomia Ticketów**: Dwukierunkowa synchronizacja Planfile co 60 sekund, SubLLM Security Triage (ochrona przed prompt injection i złośliwymi komendami) oraz pętla wykonawcza Koru runner.
-
-### 2. Separacja Domenowa: `*.local` vs `*.clonerd.com`
-
-- Wersje deweloperskie i testowe korzystają wyłącznie z domeny `.local` (`app.local`, `status.local`, `api.local`, `user.local`), mapowanych w `/etc/hosts` na `127.0.0.1`.
-- Domeny produkcyjne (`*.clonerd.com`) kierowane są przez Cloudflare wyłącznie na oficjalne serwery produkcyjne.
-- Panel stale audytuje konfigurację `/etc/hosts` i alarmuje w przypadku nieuprawnionych przekierowań.
-
-### 3. Klonowanie Bazy Prod -> Local
-
-Narzędzie `scripts/clone-prod-to-local.sh` pobiera bezpieczny gorący snapshot produkcyjnej bazy danych do `.dev-data/control.sqlite3`, weryfikuje sumy kontrolne i integralność SQLite, pozwalając na testowanie zmian w wiernym środowisku digital twin przed wdrożeniem na serwer w Hiszpanii.
+1. **Wieloregionalna Migracja Najemców:**
+   - Wybór regionu źródłowego i docelowego (`vps-eu-spain`, `vps-us-east`).
+   - Selektywny eksport danych tenantów do podpisanych archiwów gzip.
+   - Dynamiczny traffic-shifter przełączający rekordy DNS A/CNAME w Cloudflare przez API v4.
+2. **Cykliczny Harmonogram i Rollback:**
+   - Tworzenie migawek CoW przed każdą operacją serwisową.
+   - 1-kliknięciowy rollback do ostatniego stabilnego punktu przywracania.
+3. **Audyt Bezpieczeństwa CIS Benchmark:**
+   - Zautomatyzowane skanowanie reguł firewall (`nftables`), uprawnień plików i konfiguracji jądra `sysctl`.
 
 <!-- docs:section validation -->
 ## Weryfikacja
 
-1. Uruchomienie i testy jednostkowe panelu:
-   ```bash
-   PYTHONPATH=src pytest -v tests/test_panel.py
-   ```
-2. Test osiągalności endpointów API:
-   ```bash
-   curl -s http://127.0.0.1:8888/api/servers | jq .
-   curl -s http://127.0.0.1:8888/api/scheduler/status | jq .
-   ```
+Weryfikacja automatyczna oraz testy integracyjne panelu:
+```bash
+pytest cluster/tests/test_panel.py -k "test_cluster_migration_and_rollback"
+```
+Potwierdzono poprawny routing zapytań i generowanie paragonów wykonania Paxlet.
 
 <!-- docs:section risks -->
-## Ryzyka i następny krok
+## Ryzyka i mitygacja
 
-- **Ryzyko:** Przerwanie migracji użytkownika w trakcie transferu danych.
-- **Mitygacja:** Transakcyjna dwufazowa komutacja bazy danych z natychmiastowym rollbackiem w razie błędu sieciowego.
-- **Następny krok:** Wdrożenie automatycznego wykrywania degradacji węzła i autonomicznej migracji tenantów na klastry zapasowe.
+- **Ryzyko:** Przerwanie transferu migawki podczas awarii łącza między regionami.
+- **Mitygacja:** Transakcyjne aplikowanie zmian; ruch jest przełączany dopiero po pomyślnej weryfikacji sumy kontrolnej SHA-256 w docelowym klastrze.

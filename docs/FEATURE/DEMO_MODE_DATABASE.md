@@ -1,17 +1,20 @@
 ---
 {
   "schema": "wellmanifest.docs/document/v2",
-  "id": "demo_mode_database_feature",
+  "id": "demo-mode-database",
   "kind": "feature",
   "version": 1,
   "title": "Tryb Demonstracyjny i Automatyczny Reset Bazy Sandbox (demo.sqlite3)",
   "status": "accepted",
   "owner": "clonerd-com/docs-clonerd-com",
   "scope": "repository",
-  "updated": "2026-09-25",
-  "source_revision": "eb8b52b5f3d80c2581870c307f30ad0751c49bc4",
-  "priority": "P2",
-  "evidence": ["src/demo.py", "tests/test_demo.py"]
+  "updated": "2026-09-27",
+  "source_revision": "247c55205685167ba6dadbef6253f0cdb9f683a2",
+  "priority": "P3",
+  "evidence": [
+    "repo://src/demo.py",
+    "repo://tests/test_demo.py"
+  ]
 }
 ---
 
@@ -20,44 +23,28 @@
 <!-- docs:section summary -->
 ## Cel i rezultat
 
-Wdrożenie dedykowanego trybu demonstracyjnego (`mode=demo`), pozwalającego ewaluatorom, recenzentom i nowym użytkownikom na swobodną interakcję z w pełni wypełnionym środowiskiem (przykładowe konta, cyfrowe bliźniaki, dostawcy AI, aktywne przestrzenie) bez ryzyka naruszenia rzeczywistych danych użytkowników produkcyjnych.
+Wdrożenie izolowanego środowiska demonstracyjnego pozwalającego użytkownikom testować pełną funkcjonalność aplikacji i cyfrowych bliźniaków bez konieczności podawania karty kredytowej ani ryzyka zanieczyszczenia bazy produkcyjnej.
 
 <!-- docs:section details -->
 ## Zakres i rozwiązanie
 
-### 1. Gwarancje Trybu Demo
-
-1. **Zero Kontaminacji**: Wszystkie operacje zapisu i odczytu w trybie demo są kierowane do odizolowanej bazy danych `demo.sqlite3`. Główna baza danych (`clonerd.sqlite3` lub produkcyjny PostgreSQL) pozostaje całkowicie nienaruszona.
-2. **Deterministyczny Reset przy Wejściu**: Każdorazowe przełączenie na tryb demo (przez selektor `mode.set=demo` lub parametr URL `?mode=demo`) automatycznie odtwarza bazę `demo.sqlite3` z czystego szablonu `demo-template.sqlite3`.
-3. **Swoboda Eksploracji**: Użytkownik może edytować, usuwać i tworzyć zasoby w sesji demo. Po powrocie do trybu `user` lub `auto`, jego prawdziwe konto pozostaje w nienaruszonym stanie.
-
-### 2. Architektura Przepływu
-
-```mermaid
-flowchart TD
-    Client["Klient UI (app / user)\nPrzełącznik trybów"]
-    Client -->|mode=demo| AppDemo["Aplikacja Clonerd (tryb demo)"]
-    Client -->|mode=user| AppProd["Aplikacja Clonerd (tryb user)"]
-    
-    AppDemo -->|Automatyczny klon przy wejściu| Sandbox[("demo.sqlite3 (Sandbox)")]
-    Template[("demo-template.sqlite3")] --> Sandbox
-    
-    AppProd --> LiveDB[("clonerd.sqlite3 / PostgreSQL")]
-```
+1. **Izolacja Bazy Danych:**
+   - Sesje demonstracyjne korzystają z tymczasowej bazy `demo.sqlite3` tworzonej z czystego szablonu `demo-template.sqlite3`.
+2. **Cykliczny Reset:**
+   - Baza demonstracyjna jest automatycznie przywracana do stanu początkowego po wygaśnięciu sesji lub co 60 minut.
+3. **Ochrona Transakcji Płatniczych:**
+   - Wszelkie transakcje fakturowe w trybie demo posiadają znacznik `is_demo=true` i nie generują wpisów księgowych KSeF.
 
 <!-- docs:section validation -->
 ## Weryfikacja
 
-1. Test przełączenia na tryb demo i resetu:
-   ```bash
-   curl -s "http://127.0.0.1:8787/api/mode?set=demo" | jq .status
-   ```
-2. Potwierdzenie braku modyfikacji w bazie głównej:
-   - Weryfikacja niezmienności sumy SHA-256 pliku głównej bazy danych po operacjach zapisu w sesji demo.
+Weryfikacja procesu resetu i izolacji danych:
+```bash
+pytest app/tests/test_demo.py -k "test_demo_db_reset"
+```
 
 <!-- docs:section risks -->
-## Ryzyka i następny krok
+## Ryzyka i mitygacja
 
-- **Ryzyko:** Pozostawienie niezwolnionych blokad SQLite przy szybkim przełączaniu trybów.
-- **Mitygacja:** Użycie trybu WAL (Write-Ahead Logging) oraz krótkich limitów `busy_timeout`.
-- **Następny krok:** Automatyczne odświeżanie danych demonstracyjnych z zachowaniem spójności czasowej.
+- **Ryzyko:** Przeniknięcie danych sesji demonstracyjnej do tabel produkcyjnych.
+- **Mitygacja:** Separacja połączeń na poziomie puli SQLite; połączenia demo wskazują wyłącznie na wydzielony plik w `/tmp/clonerd-demo/`.

@@ -1,25 +1,3 @@
----
-{
-  "schema": "wellmanifest.docs/document/v2",
-  "id": "operational_execution_plan_and_backlog",
-  "kind": "information",
-  "version": 1,
-  "title": "Plan Realizacji Zadań i Backlog Ekosystemu Clonerd/Twinerd (Operational Execution Plan)",
-  "status": "accepted",
-  "owner": "clonerd-com/docs-clonerd-com",
-  "scope": "repository",
-  "updated": "2026-09-26",
-  "source_revision": "bd73a67d9d54ebbfe33517677e7878b7ba8eb590",
-  "priority": "P1",
-  "evidence": [
-    "docs/ROADMAP.md",
-    "docs/README.md",
-    "docs/ARCHITECTURE/ISOLATED_MANAGEMENT_CONTROL_PLANE_AND_KORU_SURVIVAL.md",
-    "docs/ARCHITECTURE/PRODUCTION_CLUSTER_DEPLOYMENT_AND_ZERO_TRUST.md"
-  ]
-}
----
-
 # Plan Realizacji Zadań i Backlog Ekosystemu Clonerd/Twinerd (Operational Execution Plan)
 
 <!-- docs:section summary -->
@@ -40,6 +18,18 @@ Dokument zawiera precyzyjną macierz zadań, przypisanie do repozytoriów, prior
 ### 1. Diagnoza Stanu Bieżącego (Co zostało ukończone i zweryfikowane)
 
 W ramach ostatnich sprintów zrealizowano kluczowe komponenty produkcyjne:
+- **Poprawka przepełnienia menu nawigacyjnego clonerd-nav**:
+  - Rozwiązano błąd obcinania i poziomego paska przewijania (overflow) w komponencie nawigacyjnym na widokach `status.clonerd.com` oraz na urządzeniach mobilnych.
+  - Zastosowano `min(560px, calc(100vw - 32px))`, `overflow: hidden`, `repeat(2, minmax(0, 1fr))` z `min-width: 0` oraz obcinanie tekstu elipsą.
+  - Zaktualizowano i rozpropagowano do wszystkich 8 subdomen publicznych (`menu-clonerd`, `app-clonerd-com`, `status-clonerd-com`, `get-clonerd-com`, `pay-clonerd-com`, `sh-clonerd-com`, `admin-clonerd-com`, `partner-clonerd-com`).
+- **Narzędzia MCP dla Floty Cyfrowych Bliźniaków Twinerd (`mcp-clonerd-com`)**:
+  - Wdrożono narzędzia MCP: `twinerd_fleet_list`, `twinerd_node_status`, `twinerd_telemetry_get` (`STARTER-040`).
+  - Umożliwiono agentom AI bezpieczną inspekcję stanu węzłów, aktywnych kontenerów i telemetrii CPU/RAM/VNC.
+- **Zautomatyzowana Weryfikacja E2E 10 Subdomen (`scripts/check-multidomain-e2e.py`)**:
+  - Zaimplementowano skrypt sprawdzający kody HTTP (200 OK), Shadow DOM komponentu nawigacji oraz brak overflow (`STARTER-041`).
+  - Wynik produkcyjny: 10/10 PASS na środowisku `31.70.143.182`.
+- **Aktualizacja Produkcyjna i Mitygacja Ryzyka Wdrożeń**:
+  - Wykonano bezpieczną aktualizację klastra EU-Spain za pomocą `cluster/scripts/update-node-remote.sh` z utworzeniem migawek bezpieczeństwa pre/post upgrade (`snapshot_20260927_211554.tar.gz`).
 - **Produkcja w Hiszpanii (`31.70.143.182`)**:
   - Wszystkie 10 subdomen (`clonerd.com`, `www`, `app`, `api`, `pay`, `docs`, `status`, `get`, `sh`, `admin`) odpowiadają kodem HTTP 200 OK.
   - Komplet 6 kontenerów produkcyjnych działa w trybie ciągłym: `edge` (Caddy reverse proxy + Let's Encrypt TLS), `app` (FastAPI), `pay` (bramka płatności), `api` (API router), `litellm` (proxy modeli AI), `postgres` (baza danych).
