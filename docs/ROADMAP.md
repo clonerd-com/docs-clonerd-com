@@ -1,24 +1,3 @@
----
-{
-  "schema": "wellmanifest.docs/document/v2",
-  "id": "ecosystem_roadmap_and_execution_plan",
-  "kind": "information",
-  "version": 1,
-  "title": "Plan Działań i Sekwencja Wdrożeniowa Ekosystemu Clonerd/Twinerd (Master Roadmap & Execution Plan)",
-  "status": "accepted",
-  "owner": "clonerd-com/docs-clonerd-com",
-  "scope": "repository",
-  "updated": "2026-09-26",
-  "source_revision": "f7e95dc012a67e45698bcf335e236541d8e87311",
-  "priority": "P1",
-  "evidence": [
-    "docs/ARCHITECTURE/SECURITY_AND_ANTI_TAMPER.md",
-    "docs/FEATURE/TWINERD_RUST_CORE.md",
-    "docs/FEATURE/CLUSTER_FLEET_MANAGER.md"
-  ]
-}
----
-
 # Plan Działań i Sekwencja Wdrożeniowa Ekosystemu Clonerd/Twinerd (Master Roadmap & Execution Plan)
 
 <!-- docs:section summary -->
@@ -32,6 +11,18 @@ Kompleksowy audyt stanu ekosystemu oraz usystematyzowany, sekwencyjny plan wdro�
 ### 1. Diagnoza Stanu Bieżącego (Co zostało ukończone)
 
 W ostatnich cyklach zrealizowano kluczowe fundamenty technologiczne:
+- **Poprawka przepełnienia menu nawigacyjnego clonerd-nav**:
+  - Rozwiązano błąd obcinania i poziomego paska przewijania (overflow) w komponencie nawigacyjnym na widokach `status.clonerd.com` oraz na urządzeniach mobilnych.
+  - Zastosowano `min(560px, calc(100vw - 32px))`, `overflow: hidden`, `repeat(2, minmax(0, 1fr))` z `min-width: 0` oraz obcinanie tekstu elipsą.
+  - Zaktualizowano i rozpropagowano do wszystkich 8 subdomen publicznych (`menu-clonerd`, `app-clonerd-com`, `status-clonerd-com`, `get-clonerd-com`, `pay-clonerd-com`, `sh-clonerd-com`, `admin-clonerd-com`, `partner-clonerd-com`).
+- **Narzędzia MCP dla Floty Cyfrowych Bliźniaków Twinerd (`mcp-clonerd-com`)**:
+  - Wdrożono narzędzia MCP: `twinerd_fleet_list`, `twinerd_node_status`, `twinerd_telemetry_get` (`STARTER-040`).
+  - Umożliwiono agentom AI bezpieczną inspekcję stanu węzłów, aktywnych kontenerów i telemetrii CPU/RAM/VNC.
+- **Zautomatyzowana Weryfikacja E2E 10 Subdomen (`scripts/check-multidomain-e2e.py`)**:
+  - Zaimplementowano skrypt sprawdzający kody HTTP (200 OK), Shadow DOM komponentu nawigacji oraz brak overflow (`STARTER-041`).
+  - Wynik produkcyjny: 10/10 PASS na środowisku `31.70.143.182`.
+- **Aktualizacja Produkcyjna i Mitygacja Ryzyka Wdrożeń**:
+  - Wykonano bezpieczną aktualizację klastra EU-Spain za pomocą `cluster/scripts/update-node-remote.sh` z utworzeniem migawek bezpieczeństwa pre/post upgrade (`snapshot_20260927_211554.tar.gz`).
 - **Pełne uruchomienie produkcji w Hiszpanii (`31.70.143.182`)**: Wszystkie 10 publicznych domen (`clonerd.com`, `www.clonerd.com`, `app`, `api`, `pay`, `docs`, `status`, `get`, `sh`, `admin`) odpowiada kodem HTTP 200 OK z automatycznym TLS Let's Encrypt i proxy Caddy.
 - **Naprawa i konteneryzacja bramki płatności `pay-clonerd-com`**: Wygenerowanie dedykowanego obrazu z biblioteką `cryptography` i zintegrowanie w `deployment/compose.yml`.
 - **Zdalny updater węzłów i powiadomienia UriRun Mail**: Skrypt `cluster/scripts/update-node-remote.sh` z bezpiecznym push przez SSH oraz automatyczne alertowanie telemetryczne o wdrożeniach i incydentach przez `cluster/scripts/notify-urirun-email.py`.
