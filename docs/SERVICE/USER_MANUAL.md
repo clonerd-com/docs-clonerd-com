@@ -3,7 +3,7 @@
   "schema": "wellmanifest.docs/document/v2",
   "id": "user-manual",
   "kind": "service",
-  "version": 3,
+  "version": 4,
   "title": "Podręcznik operatora clonerd-com/docs-clonerd-com",
   "status": "proposed",
   "owner": "clonerd-com/docs-clonerd-com",
@@ -48,6 +48,15 @@ To portal dokumentacyjny. Indeks [docs/README.md](../README.md) wskazuje przewod
 W manifestach pyproject.toml, package.json i Cargo.toml nie ustalono jawnych deklaracji wejść CLI. Nie dowodzi to braku interfejsu w projekcie; instrukcje README powyżej mają osobne źródło.
 
 Deklaracje potwierdzono w obiektach Git, bez uruchamiania poleceń. Dostępność programu, argumenty i efekty wymagają osobnej kontroli; nie kopiowano treści skryptów npm ani poświadczeń.
+
+## Znalezienie instrukcji diagnostycznej
+
+1. W [indeksie dokumentacji](../README.md) wybierz komponent odpowiadający za zgłoszenie.
+2. Dla zaproszeń administratora otwórz [ADMIN_INVITE_CODE](../FEATURE/ADMIN_INVITE_CODE.md); dla resetu środowiska demonstracyjnego [DEMO_MODE_DATABASE](../FEATURE/DEMO_MODE_DATABASE.md).
+3. Dla problemu z wyborem hosta lub domeny sprawdź [URL_AND_DOMAIN_ROUTING](../ARCHITECTURE/URL_AND_DOMAIN_ROUTING.md) przed zmianą konfiguracji usługi.
+4. Sprawdź lokalną dokumentację poleceniem `bash project/governance-check.sh` w katalogu głównym repozytorium. Wynik kontroli dokumentacji nie potwierdza dostępności portalu produkcyjnego.
+
+Powyższe ścieżki są lokalnymi dokumentami wersjonowanymi w tej dostawie. Publikacja źródeł przez PR pozostawia wdrożenie portalu osobnym etapem.
 
 <!-- docs:section validation -->
 ## Weryfikacja
