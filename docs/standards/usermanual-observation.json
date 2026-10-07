@@ -1,0 +1,90 @@
+{
+  "schema": "wellmanifest.usermanual/v1",
+  "id": "clonerd-com/docs-clonerd-com",
+  "name": "docs-clonerd-com",
+  "version": "0.1.0",
+  "summary": "Adoption draft for clonerd-com/docs-clonerd-com, based on immutable committed source. Coverage is bounded and requires operator review.",
+  "env_variables": [],
+  "queries": [],
+  "commands": [],
+  "processes": [],
+  "dsl": {
+    "grammar": "No DSL contract inferred by this bounded observation.",
+    "capitalize_tokens": [],
+    "examples": []
+  },
+  "ui_components": [],
+  "digital_twin": {
+    "twin_urn": "urn:twin:proposal:fleet:0dc74bb728259c8b:v1",
+    "role": "Proposed documentation reviewer; no implemented twin or execution authority claimed.",
+    "capabilities": [],
+    "autonomous_routines": []
+  },
+  "status": "draft",
+  "source_revision": "cff17ae00d9f67527176eaa125b6dfb2dd9cd412",
+  "source_evidence": [
+    {
+      "path": "VERSION",
+      "sha256": "e9dd8507f4bf0c6f42458e41aea833ad0bd3f6127272335eee9bf4d58541ed67"
+    },
+    {
+      "path": "scripts/backup.py",
+      "sha256": "71bc4cd7cc7aeb5f97c0b419fb201e6f361b2feee0fce1552af272b198c705a5"
+    },
+    {
+      "path": "scripts/build-sw.py",
+      "sha256": "e659be2c9e4e283822f7fe8b02f9dc8ab82ced17a436883a6a4da85fbb598738"
+    },
+    {
+      "path": "docs/compiler/i18n.py",
+      "sha256": "791483c12a4c5a3185c5df624e3a7ccbcf0c1276f326fbc0dd1267ccbcb26e34"
+    },
+    {
+      "path": "scripts/http-smoke.py",
+      "sha256": "2595e206f828e5262203de7452bed3500b59e71da1c3d57aaa89fb2b4cf8d12a"
+    },
+    {
+      "path": "scripts/token-file.py",
+      "sha256": "861d61a9af80faf68041cb3fc7b4a1e7860fbaf87feafb3942d962280b107a04"
+    },
+    {
+      "path": "scripts/init-deploy.py",
+      "sha256": "221a222eccdfa88386f0da1e1b12ade94fb9af8c3a9c40d17ece983b2e146d44"
+    },
+    {
+      "path": "scripts/package-kit.py",
+      "sha256": "32c6dadb8633899d617a93efd3057013ee19865436f52b0901c12774f39c4d71"
+    },
+    {
+      "path": "docs/compiler/dsl2md.py",
+      "sha256": "bb1585d7b1596759a54737eccf8f2ed779b46a5363800600ad6b0958b4979c20"
+    }
+  ],
+  "coverage": {
+    "python_files_observed": [
+      "scripts/backup.py",
+      "scripts/build-sw.py",
+      "docs/compiler/i18n.py",
+      "scripts/http-smoke.py",
+      "scripts/token-file.py",
+      "scripts/init-deploy.py",
+      "scripts/package-kit.py",
+      "docs/compiler/dsl2md.py"
+    ],
+    "python_files_total": 23,
+    "complete": false,
+    "other_languages_observed": false
+  },
+  "not_applicable_or_unverified": [
+    "No process URI registration or UI component mapping asserted.",
+    "Empty arrays mean not established by this observation, not absence of the feature.",
+    "Documentation schema validity is not endpoint drift verification or deployed adoption."
+  ],
+  "declared_cli_entrypoints": [],
+  "entrypoint_observation": {
+    "source": "artifact://fleet-operational-guides-20261007/bundle/clonerd-com--docs-clonerd-com--94bac9f3/entrypoints.json",
+    "runtime_verified": false,
+    "effects_verified": false,
+    "declarations_count": 0
+  }
+}
