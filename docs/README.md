@@ -41,3 +41,10 @@ Dokumentacja techniczna, architektoniczna i wdrożeniowa ekosystemu Clonerd zgod
 - [Zunifikowana Mapa Menu, Kontekstów i Akcji Clonerd](MENU_AND_ACTIONS.md) — mapa menu i akcji CQRS.
 - [Katalog Procedur i Procesów Systemowych Clonerd (`proc://`)](PROCESSES.md) — kompletny rejestr 34 procedur operacyjnych platformy.
 - [Katalog Kodów Błędów Diagnostycznych](../errors/README.md) — procedury naprawcze i kody błędów standardu logs.
+
+## Przewodniki operacyjne
+
+- [Logi operacyjne clonerd-com/docs-clonerd-com](SERVICE/LOGGING_GUIDE.md)
+- [Dokumentacja operacyjna clonerd-com/docs-clonerd-com](SERVICE/DOCUMENTATION_GUIDE.md)
+- [Ponowne wykorzystanie kodu clonerd-com/docs-clonerd-com](SERVICE/REUSE_GUIDE.md)
+- [Podręcznik operatora clonerd-com/docs-clonerd-com](SERVICE/USER_MANUAL.md)
