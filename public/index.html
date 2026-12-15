@@ -212,6 +212,39 @@
       background: var(--card-bg);
       color: var(--text-bright);
     }
+
+    html, body {
+      overflow-x: clip;
+    }
+    main.content {
+      min-width: 0;
+    }
+    @media (max-width: 860px) {
+      .docs-layout {
+        flex-direction: column;
+      }
+      aside.sidebar {
+        width: 100%;
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 16px;
+      }
+      main.content {
+        padding: 24px 16px;
+        max-width: 100%;
+        width: 100%;
+      }
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+      table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+      }
+    }
   </style>
 </head>
 <body>

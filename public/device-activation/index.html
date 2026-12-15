@@ -172,6 +172,39 @@
       background: var(--card-bg);
       color: var(--text-bright);
     }
+
+    html, body {
+      overflow-x: clip;
+    }
+    main.content {
+      min-width: 0;
+    }
+    @media (max-width: 860px) {
+      .docs-layout {
+        flex-direction: column;
+      }
+      aside.sidebar {
+        width: 100%;
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 16px;
+      }
+      main.content {
+        padding: 24px 16px;
+        max-width: 100%;
+        width: 100%;
+      }
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+      table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+      }
+    }
   </style>
 </head>
 <body>
@@ -179,7 +212,7 @@
     <noscript>
       <header style="max-width:1240px;margin:auto;padding:16px 32px;display:flex;justify-content:space-between;border-bottom:1px solid #263638;">
         <a class="brand" href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#edf3f1;"><img src="/nerd-mark.png" alt="" style="width:36px;"><strong style="font-size:26px;">clonerd<span style="color:#14e6a4;">.</span></strong><small style="font:11px monospace;letter-spacing:2px;color:#14e6a4;border-left:1px solid #263638;padding-left:14px;margin-left:6px;">DOCS</small></a>
-        <nav style="display:flex;gap:20px;font-size:14px;"><a href="https://user.clonerd.com.local" style="color:#a1b7b8;text-decoration:none;">Konto</a><a href="https://app.clonerd.com.local" style="color:#a1b7b8;text-decoration:none;">Otwórz PWA ↗</a><a href="https://get.clonerd.com.local" style="color:#a1b7b8;text-decoration:none;">Pobierz</a></nav>
+        <nav style="display:flex;gap:20px;font-size:14px;"><a href="https://user.clonerd.com" style="color:#a1b7b8;text-decoration:none;">Konto</a><a href="https://app.clonerd.com" style="color:#a1b7b8;text-decoration:none;">Otwórz PWA ↗</a><a href="https://get.clonerd.com" style="color:#a1b7b8;text-decoration:none;">Pobierz</a></nav>
       </header>
     </noscript>
   </clonerd-nav>
@@ -206,9 +239,9 @@
       <a href="/errors/ERR_AUTH_UNAUTHORIZED" class="nav-link">ERR_AUTH_UNAUTHORIZED</a>
       
       <div class="nav-title">Ecosystem Links</div>
-      <a href="https://app.clonerd.com.local" class="nav-link" target="_blank">App Shell &rarr;</a>
-      <a href="https://user.clonerd.com.local" class="nav-link" target="_blank">User Identity &rarr;</a>
-      <a href="https://status.clonerd.com.local" class="nav-link" target="_blank">Status Dashboard &rarr;</a>
+      <a href="https://app.clonerd.com" class="nav-link" target="_blank">App Shell &rarr;</a>
+      <a href="https://user.clonerd.com" class="nav-link" target="_blank">User Identity &rarr;</a>
+      <a href="https://status.clonerd.com" class="nav-link" target="_blank">Status Dashboard &rarr;</a>
     </nav>
   </aside>
 
